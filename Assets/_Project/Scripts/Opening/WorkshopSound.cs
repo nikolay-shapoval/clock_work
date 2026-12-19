@@ -11,7 +11,7 @@ namespace LastMinute
             if (!Ready || (owner.State != Session.Arrival && owner.State != Session.Playing) || owner.opening.Catching)
                 return;
             // Keep the escapement on the bench readable during calibration.
-            float gain = owner.Game.Stage == RepairStage.Regulate ? .035f : .26f;
+            float gain = owner.opening.Listening || owner.Game.Stage == RepairStage.Regulate ? .035f : .26f;
             At(high ? VisitSound.WallTick : VisitSound.WallTock,position,gain);
         }
 

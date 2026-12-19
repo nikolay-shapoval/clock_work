@@ -134,13 +134,14 @@ namespace LastMinute
                 if (Active != null && !opening.Serving && !Motion && (cameraRig.Mode == ViewMode.Watch ||
                     cameraRig.Mode == ViewMode.Work)) Storage.SaveView();
                 gesture = repair.MidGesture || Kit && Kit.Locked || Storage.Pocket && repair.PartsSettling;
-                var hit = Motion || ClosingPocket ? null : scene.Pick(input.Position,allowed);
+                var hit = (Motion || ClosingPocket) && !VisitorProps ? null : scene.Pick(input.Position,allowed);
                 Focus = hit ? hit.id : Part.None;
                 opening.Focus = Focus;
                 ViewGesture(input);
                 if (opening.Serving)
                 {
-                    opening.Step(input,dt);
+                    bool handled = VisitorDesk(input,dt);
+                    opening.Step(handled ? new PointerFrame(input.Position,default) : input,dt);
                     if (opening.Finished) StartedWork = true;
                     Present(input,dt);
                 }
@@ -173,8 +174,10 @@ namespace LastMinute
             if (!wasCatching && !frozen)
             {
                 bool servicing = opening.Serving;
-                opening.television.Step(dt,(servicing ? .65f : 1)*repair.Radio.TVLevel);
-                repair.Radio.Step(dt,servicing ? .33f : 1);
+                float television = opening.Listening ? .25f : servicing ? .65f : 1;
+                float radio = opening.Listening ? .14f : servicing ? .33f : 1;
+                opening.television.Step(dt,television*repair.Radio.TVLevel);
+                repair.Radio.Step(dt,radio);
             }
             if (wasCatching != frozen) repair.Radio.Pause(frozen);
             opening.sound.Wind(opening.hatch.Angle,frozen,dt);

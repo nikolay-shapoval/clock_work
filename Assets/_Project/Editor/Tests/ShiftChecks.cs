@@ -35,7 +35,7 @@ namespace LastMinute.EditorBuild
         }
 
         static int Scenario => (Flag("-twoOrders") || Flag("-digitalManual")) ? 0 : (Flag("-shortShift") || Flag("-visitorVisual")) ? 1 :
-            Flag("-alarm") ? 3 : (Flag("-pocket") || Flag("-quickIteration") || Flag("-glass")) ? 4 : Flag("-switch") ? 5 : Flag("-devices") ? 6 : Flag("-keyboard") ? 7 : Flag("-pad") ? 8 : 2;
+            Flag("-alarm") ? 3 : (Flag("-pocket") || Flag("-quickIteration") || Flag("-glass") || Flag("-guestProps")) ? 4 : Flag("-switch") ? 5 : Flag("-devices") ? 6 : Flag("-keyboard") ? 7 : Flag("-pad") ? 8 : 2;
 
         static IEnumerator RunChecks()
         {
@@ -85,6 +85,11 @@ namespace LastMinute.EditorBuild
             {
                 replay.GiaFirst();
                 replay.FinishDigital();
+                yield break;
+            }
+            if (Flag("-guestProps"))
+            {
+                replay.GuestProps();
                 yield break;
             }
             if (Flag("-glass"))
@@ -379,7 +384,12 @@ namespace LastMinute.EditorBuild
                 Check(Scene[Part.Tweezers].feedback.Prompt > .35f,"Crystal tool not guided");
                 Shot("Crystal-Damaged");
                 Tap(Part.Tweezers,.4f);
-                Tap(Part.Cover,1.3f);
+                Tap(Part.Cover,.43f);
+                Shot("Crystal-Discarding");
+                Rest(.28f);
+                var discard = Scene.view.WorldToViewportPoint(Intro.delivery.cracks.parent.position);
+                Check(discard.x < -.25f && discard.y < -.2f,"Broken glass did not leave the frame");
+                Rest(.62f);
                 Check(Current.CrystalRemoved && !Intro.delivery.cracks.gameObject.activeSelf,"Broken crystal remained");
                 Supply(Drawer.Glass);
                 Check(Current.HasSecond && Sequence.Crystal.Spare.Available,"New glass was not delivered");

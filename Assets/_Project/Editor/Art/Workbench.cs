@@ -53,7 +53,7 @@ namespace LastMinute.EditorBuild
         {
             Tool(Part.Loupe,"Magnifying glass",P(-1.406f,.152f,-1.144f),-113,P(0,-113,0),
                 P(-.01f,0,.19f),P(.78f,.18f,1.19f),1.27f);
-            Tool(Part.Tweezers,"Tweezers",P(-1.021f,.114f,1.17f),-81,P(-47,-62,0),
+            Tool(Part.Tweezers,"Tweezers",P(-.86f,.114f,1.63f),-90,P(-47,-62,0),
                 P(0,0,.73f),P(.256f,.175f,1.679f),.675f);
             Tool(Part.Driver,"Screwdriver",P(1.14f,.16f,-.625f),113,P(-59,112,0),
                 P(0,0,.745f),P(.277f,.251f,1.72f),.595f);

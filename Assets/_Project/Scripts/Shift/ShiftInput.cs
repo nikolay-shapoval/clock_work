@@ -12,7 +12,7 @@ namespace LastMinute
         bool HandsFull => hand.Busy || Kit && Kit.Holding || opening.remote.Held;
         bool gesture, sweeping, usedBack;
         public bool CanPan => cameraRig.Narrow && !HandsFull && !Motion && !gesture &&
-            (!opening.Serving && DeskView || opening.Choosing && cameraRig.Mode == ViewMode.Counter);
+            (!opening.Serving && DeskView || VisitorProps && cameraRig.Mode == ViewMode.Counter);
 
         void ViewGesture(PointerFrame input)
         {
@@ -25,11 +25,19 @@ namespace LastMinute
             else if (sweeping) cameraRig.Swipe(input.Delta.x);
         }
 
+        static bool DeskProp(Part id) => id == Part.Coffee || id == Part.Ashtray || id == Part.LampSwitch ||
+            TelevisionControls.IsControl(id) || RemoteController.IsRemote(id) || RadioController.IsControl(id);
+
+        bool VisitorProps => opening.Serving && !opening.Catching &&
+            opening.Stage != VisitStage.Windup && opening.Stage != VisitStage.Flight &&
+            cameraRig.Mode != ViewMode.Ledger;
+
         bool MayTouch(Part id)
         {
             if (opening.Catching) return id == Part.Watch;
             if (opening.Serving)
             {
+                if (VisitorProps && DeskProp(id)) return true;
                 if (id == Part.Customer) return cameraRig.Mode != ViewMode.Ledger && (opening.Choosing ||
                     opening.Stage == VisitStage.Offer || opening.Stage == VisitStage.Payment);
                 if (id == Part.Offer) return opening.Stage == VisitStage.Offer || opening.Choosing && !ledger.Open;
@@ -198,14 +206,52 @@ namespace LastMinute
             if (input.Down)
             {
                 if (Focus == Part.Driver || Focus == Part.Tweezers || Focus == Part.Key) hand.Equip(Focus);
+            }
+            TouchDeskProps(input,dt);
+            repair.Scratches.Scrape(input,scene,hand,Focus,dt);
+        }
+
+        bool TouchDeskProps(PointerFrame input,float dt)
+        {
+            if (input.Down)
+            {
                 if (Focus == Part.Coffee) repair.Coffee.Drink();
                 if (Focus == Part.LampSwitch) repair.Lamp.Toggle();
                 if (Focus == Part.Ashtray) opening.ashtray.Extinguish();
             }
             if (RadioController.IsControl(Focus)) repair.Radio.Touch(Focus,input,scene.DirectTouch);
-            repair.TVControls.Touch(input,Focus,scene.view);
+            bool television = repair.TVControls.Touch(input,Focus,scene.view);
             opening.remote.Step(input,scene.view,Focus,dt);
-            repair.Scratches.Scrape(input,scene,hand,Focus,dt);
+            return television || DeskProp(Focus);
+        }
+
+        bool VisitorDesk(PointerFrame input,float dt)
+        {
+            if (!VisitorProps)
+            {
+                if (cameraRig.Mode == ViewMode.Ledger && !opening.Catching)
+                {
+                    if (opening.remote.Held) opening.remote.PutAway();
+                    if (repair.Coffee.Drinking) repair.Coffee.SetDown();
+                }
+                return false;
+            }
+            if (input.RightDown && (opening.remote.Held || repair.Coffee.Drinking))
+            {
+                repair.Cancel();
+                usedBack = !input.RightUp;
+                return true;
+            }
+            if (usedBack)
+            {
+                bool consume = input.RightHeld || input.RightUp;
+                if (!input.RightHeld) usedBack = false;
+                if (consume) return true;
+            }
+            // Accepting the customer's item ends the optional sip or remote hold.
+            if (input.Down && (Focus == Part.Offer || Focus == Part.Banknotes))
+                repair.Coffee.SetDown();
+            return TouchDeskProps(input,dt);
         }
     }
 }

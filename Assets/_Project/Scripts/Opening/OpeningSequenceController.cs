@@ -29,6 +29,9 @@ namespace LastMinute
         public bool Waiting => Stage == VisitStage.Knocking;
         public bool Serving => Stage >= VisitStage.Opening && !Finished;
         public bool Choosing => Stage == VisitStage.Select;
+        public bool Listening => Stage == VisitStage.Thanks && Order != null &&
+            Order.Client != Client.Gia && age >= VisitorController.ReturnTravel;
+        public int ListeningTicks { get; private set; }
         public bool AllowLanguage => !Catching && Stage != VisitStage.Flight;
         public Part Focus { get; internal set; }
         public WorkOrder Order { get; private set; }
@@ -206,6 +209,7 @@ namespace LastMinute
                     handoffPosition = item.position;
                     handoffRotation = item.rotation;
                     handoffScale = item.localScale;
+                    ListeningTicks = 0;
                     day.Deliver(Order);
                     Speak(Profile.goodbye,3.05f);
                     break;
@@ -249,8 +253,16 @@ namespace LastMinute
                 sound.At(VisitSound.SlipPaper,actor.pay.grip.position,.66f);
             if (Stage == VisitStage.Thanks && age >= 1.08f && age-dt < 1.08f)
                 sound.At(VisitSound.Coat,actor.toss.grip.position,.65f);
-            if (Stage == VisitStage.Thanks && Order.Pocket && age >= 1.66f && age-dt < 1.66f)
-                sound.Play(VisitSound.PocketCheck,.77f);
+            if (Listening)
+            {
+                int beat = Mathf.FloorToInt((age-VisitorController.ReturnTravel)*CalibrationController.BeatRate);
+                if (beat >= ListeningTicks)
+                {
+                    sound.At((beat & 1)==0 ? VisitSound.Tick : VisitSound.Tock,
+                        storage.Model(Order).position,1f,Order.Client == Client.Astafiy ? .88f : 1f);
+                    ListeningTicks = beat+1;
+                }
+            }
             if (input.Down && Focus == Part.Customer && actor.gameObject.activeSelf)
                 Speak(last,3.4f);
             float light = .23f+.13f*Mathf.Cos(age*4.8f);
@@ -310,7 +322,7 @@ namespace LastMinute
             }
             float aim = Stage == VisitStage.Windup || Stage == VisitStage.Flight || Catching ? 1 :
                 Stage == VisitStage.Reaction ? 1-Mathf.SmoothStep(0,1,age/1.35f) :
-                Stage == VisitStage.Leaving ? 0 : .58f;
+                Stage == VisitStage.Leaving ? 0 : .08f;
             if (!Catching) attention = Mathf.Lerp(attention,aim,1-Mathf.Exp(-dt*3.4f));
             repair.cameraRig.Attention = attention;
         }

@@ -89,8 +89,7 @@ namespace LastMinute.EditorBuild
             Disk(kit.hammer,"Hammer","Gold",P(0,.061f,.509f),.084f,.189f,.021f,21,P(0,0,90));
             kit.testPin = Group(kit.hammer,"Struck");
             Disk(kit.testPin,"Pivot","Gold",P(0,.078f,0),.087f,.061f,.012f,17);
-            kit.marker = Disk(back,"Hammer mark","Bone",P(.273f,.119f,.517f),.121f,.04f,.008f,21);
-            Hit(Group(back,"Test lever"),Part.Test,"",P(0,.224f,.376f),P(1.059f,.311f,.865f),4,46,null,kit.marker);
+            Hit(Group(back,"Test lever"),Part.Test,"",P(0,.224f,.376f),P(1.059f,.311f,.865f),4,46,null,kit.hammer);
             return kit;
         }
     }

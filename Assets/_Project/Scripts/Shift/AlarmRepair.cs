@@ -14,6 +14,21 @@ namespace LastMinute
         protected override float CarryHeight => 1.17f;
         public override Part RequiredTool => StepId == JobStep.WindAlarm ? Part.Key : Part.None;
         public override bool Locked => base.Locked || ringing;
+
+        public override void Initialize(GameManager game)
+        {
+            base.Initialize(game);
+            if (marker) marker.gameObject.SetActive(false);
+            var target = System.Array.Find(targets,item => item.id == Part.Test);
+            // The moving striker is the actual click target; its old timing
+            // disc was visually detached from the lever.
+            var focus = new GameObject("Striker contact").transform;
+            focus.SetParent(hammer,false);
+            focus.localPosition = new Vector3(0,.061f,.32f);
+            target.focus = focus;
+            target.feedback.surfaces = hammer.GetComponentsInChildren<MeshRenderer>(true);
+        }
+
         public override void Suspend()
         {
             if (StepId == JobStep.Rhythm) RestartBeat();
@@ -139,8 +154,6 @@ namespace LastMinute
                 Error = Mathf.Abs(cycles-beatIndex)*Profile.period;
                 float bounce = lastHit > 0 ? Mathf.Exp(-10*timer)*Mathf.Sin(31*timer) : 0;
                 hammer.localRotation = Quaternion.Euler(0,Mathf.Cos(cycles*2*Mathf.PI)*33+13*bounce,0);
-                marker.localScale = Vector3.Lerp(marker.localScale,Vector3.one*(Beat ? 1.38f : 1),
-                    1-Mathf.Exp(-18*dt));
                 testPin.localPosition = Vector3.up*(.051f*Hits);
             }
             if (StepId == JobStep.Prove)

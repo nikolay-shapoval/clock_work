@@ -205,6 +205,7 @@ namespace LastMinute
             root.SetPositionAndRotation(position,Quaternion.Slerp(handoffRotation,pose.rotation,lift));
             root.localScale = Vector3.Lerp(handoffScale,Vector3.one*.46f,lift);
             if (Order.Kit) Order.Kit.Present(time,true);
+            else repair.PresentRunning(time-VisitorController.ReturnTravel);
         }
     }
 }

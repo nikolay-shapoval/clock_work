@@ -204,6 +204,39 @@ namespace LastMinute.EditorBuild
                 Debug.Log("[TLM] Visitors have no wrapping; Nina presents and registers her watch directly.");
             }
 
+            public void GuestProps()
+            {
+                Window(Client.Gagik);
+                WaitFor(VisitStage.Payment,7);
+                Rest(.5f);
+                bool power = Intro.television.Power;
+                Tap(Part.TVPower,.38f);
+                Check(Intro.television.Power != power,"TV unavailable during the visit");
+                bool lamp = Sequence.Lamp.Power;
+                Tap(Part.LampSwitch,.38f);
+                Check(Sequence.Lamp.Power != lamp,"Lamp unavailable during the visit");
+                Tap(Part.Ashtray,.3f);
+                Check(Intro.ashtray.Out,"Cigarette unavailable during the visit");
+                int sips = Sequence.Coffee.Sips;
+                Tap(Part.Coffee,1.87f);
+                Check(Sequence.Coffee.Sips == sips+1,"Coffee unavailable during the visit");
+                Tap(Part.VolumeUp,.9f);
+                Check(Intro.remote.Held,"Remote unavailable during the visit");
+                Tap(Part.Power,.38f);
+                Check(Intro.television.Power == power,"Remote did not control TV during the visit");
+                Step(last,rightDown:true);
+                Step(last,rightUp:true);
+                Rest(.4f);
+                Check(!Intro.remote.Held && Intro.Stage == VisitStage.Payment &&
+                    !Intro.payment.Accepted,"An optional prop advanced or blocked payment");
+                Tap(Part.Banknotes);
+                WaitFor(VisitStage.Suspended,3);
+                Tap(Part.Watch);
+                Write();
+                Check(Current.Pocket,"Repair did not start after optional interactions");
+                Debug.Log("[TLM] TV, lamp, cigarette, coffee, remote and handoff checked during a live visitor.");
+            }
+
             public void QuickIteration()
             {
                 Rest(1.15f);
@@ -267,6 +300,8 @@ namespace LastMinute.EditorBuild
                 Tap(Part.Offer,.01f);
                 WaitFor(VisitStage.Thanks,2);
                 Check(Shift.Day.Orders[0].Delivered && Shift.Day.Revenue == 150,"Direct handover or duplicate payment");
+                Rest(2.24f);
+                Check(Intro.Listening && Intro.ListeningTicks >= 2,"Repaired watch is silent at the visitor's ear");
                 WaitFor(VisitStage.Done,7);
                 bool anyQueued = false;
                 Rest(.18f);

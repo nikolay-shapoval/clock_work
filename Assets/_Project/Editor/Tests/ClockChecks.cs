@@ -127,6 +127,9 @@ namespace LastMinute.EditorBuild
                 Tap(Part.Key,.24f);
                 Check(Hand.Tool == Part.Key,"Alarm winding tool");
                 Tap(Part.Insert,1.07f);
+                Check(!kit.marker || !kit.marker.gameObject.activeSelf,"Wrong alarm target is still shown");
+                Check(Scene[Part.Test].focus.IsChildOf(kit.hammer),"Test target is not the striker");
+                Shot("Alarm-Striker");
                 Tap(Part.Test,.09f);
                 Check(kit.Misses == 1 && kit.Hits == 0,"Preparation must not be a hit");
                 for(int n=0;n<3;n++)

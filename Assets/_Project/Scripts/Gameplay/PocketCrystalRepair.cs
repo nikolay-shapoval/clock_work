@@ -43,7 +43,7 @@ namespace LastMinute
 
             var tray = scene[Part.Tray].transform;
             StockRest = Anchor(tray,"New pocket crystal",new Vector3(0,.27f,.10f));
-            scrap = Anchor(tray,"Removed crystal",new Vector3(0,.32f,.10f));
+            scrap = Anchor(tray,"Discarded crystal outside the view",Vector3.zero);
 
             var model = Anchor(StockRest,"Replacement crystal",Vector3.zero);
             Object.Instantiate(glass.gameObject,model,false);
@@ -140,10 +140,17 @@ namespace LastMinute
             spareGlow.SetActive(guide && order.HasSecond && repair.hand.Payload != Part.Crystal);
             if (!Moving) return;
             age += dt;
-            float t = Mathf.SmoothStep(0,1,age/.56f);
-            var point = Vector3.Lerp(start,scrap.position,t)+Vector3.up*(.95f*Mathf.Sin(Mathf.PI*t));
-            original.SetPositionAndRotation(point,Quaternion.Slerp(startRotation,scrap.rotation,t));
-            if (t < 1) return;
+            var view = repair.scene.view;
+            // Put the glass aside beyond the player's lower-left field of view.
+            // Track the lens during a camera transition so the discard stays off-screen.
+            scrap.position = view.ViewportToWorldPoint(new Vector3(-.55f,-.52f,3.8f));
+            scrap.rotation = startRotation*Quaternion.Euler(0,0,-24);
+            float raise = Mathf.SmoothStep(0,1,age/.20f);
+            float carry = Mathf.SmoothStep(0,1,(age-.20f)/.58f);
+            var lifted = start+Vector3.up*(.78f*raise);
+            var point = Vector3.Lerp(lifted,scrap.position,carry)+Vector3.up*(.24f*Mathf.Sin(Mathf.PI*carry));
+            original.SetPositionAndRotation(point,Quaternion.Slerp(startRotation,scrap.rotation,carry));
+            if (carry < 1) return;
             Moving = false;
             original.gameObject.SetActive(false);
             cracks.gameObject.SetActive(false);

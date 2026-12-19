@@ -54,6 +54,9 @@ namespace LastMinute
             hints.Clear();
         }
 
+        public void PresentRunning(float seconds) =>
+            watch.hands.Set(Math.Floor(game.Balance.Beats)+Mathf.Max(0,seconds)*CalibrationController.BeatRate);
+
         public void PrepareCrystal(GameManager manager)
         {
             Crystal = new PocketCrystalRepair(manager);
