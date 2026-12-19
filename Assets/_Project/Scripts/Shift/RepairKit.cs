@@ -71,6 +71,7 @@ namespace LastMinute
         protected abstract void Click(Part id);
         protected abstract void Animate(float dt);
         protected virtual JobStep First => JobStep.TurnOver;
+        protected virtual bool GuideWorkpiece => false;
         protected virtual bool Guide(Part id) => Accepts(id);
         protected virtual float GuideLight(Part id) => .24f+.12f*Mathf.Sin(age*4.3f);
         protected virtual float CarryHeight => .62f;
@@ -210,7 +211,7 @@ namespace LastMinute
 
             foreach (var targetPart in targets)
             {
-                bool guide = targetPart.id != Part.Workpiece && Guide(targetPart.id);
+                bool guide = (targetPart.id != Part.Workpiece || GuideWorkpiece) && Guide(targetPart.id);
                 targetPart.feedback.Prompt = guide ? GuideLight(targetPart.id) : 0;
             }
             if (!input.Down || Locked || Done) return;

@@ -145,6 +145,11 @@ namespace LastMinute.EditorBuild
                     }
                     Check(kit.Hits == n+1,"One click per beat");
                 }
+                Check(kit.StepId == JobStep.FaceUp,"Alarm test did not complete");
+                var strikerPose = kit.hammer.localRotation;
+                Rest(.36f);
+                Check(Quaternion.Angle(strikerPose,kit.hammer.localRotation)>2 &&
+                    Scene[Part.Workpiece].feedback.Prompt > .35f,"Repaired alarm became motionless without a next action");
                 Tap(Part.Workpiece,1.03f);
                 Tap(Part.Crown,1.21f);
                 Shot("SixForty");

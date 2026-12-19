@@ -11,6 +11,7 @@ namespace LastMinute
         int beatIndex, lastHit;
         bool ringing;
         Transform windingContact;
+        Quaternion lastStrikePose;
         protected override float CarryHeight => 1.17f;
         public override Part RequiredTool => StepId == JobStep.WindAlarm ? Part.Key : Part.None;
         public override bool Locked => base.Locked || ringing;
@@ -59,12 +60,14 @@ namespace LastMinute
             _ => false
         };
 
+        protected override bool GuideWorkpiece => StepId == JobStep.FaceUp;
         protected override bool Guide(Part id) => StepId == JobStep.Rhythm ? id == Part.Test : Accepts(id);
         protected override float GuideLight(Part id)
         {
             if (StepId == JobStep.Rhythm && id == Part.Test)
                 return Beat ? 1.26f : .43f;
             if (StepId == JobStep.WindAlarm && id == Part.Insert) return .93f;
+            if (StepId == JobStep.FaceUp && id == Part.Workpiece) return .48f+.12f*Mathf.Sin(age*4.3f);
             return base.GuideLight(id);
         }
 
@@ -111,7 +114,11 @@ namespace LastMinute
                     Hits++;
                     timer = 0;
                     audioBank.Play(VisitSound.Chime,.76f);
-                    if (Hits == Profile.presses) Enter(JobStep.FaceUp);
+                    if (Hits == Profile.presses)
+                    {
+                        lastStrikePose = hammer.localRotation;
+                        Enter(JobStep.FaceUp);
+                    }
                     break;
                 case JobStep.FaceUp:
                     Flip(false);
@@ -155,6 +162,17 @@ namespace LastMinute
                 float bounce = lastHit > 0 ? Mathf.Exp(-10*timer)*Mathf.Sin(31*timer) : 0;
                 hammer.localRotation = Quaternion.Euler(0,Mathf.Cos(cycles*2*Mathf.PI)*33+13*bounce,0);
                 testPin.localPosition = Vector3.up*(.051f*Hits);
+            }
+            if (StepId == JobStep.FaceUp)
+            {
+                // Keep the freed striker moving while the player inspects the
+                // successful test, then turn the instrument over to set the time.
+                float swing = 15*Mathf.Sin(age/Profile.period*2*Mathf.PI);
+                hammer.localRotation = Quaternion.Slerp(lastStrikePose,Quaternion.Euler(0,swing,0),
+                    Mathf.SmoothStep(0,1,age/.25f));
+                int beat = Mathf.FloorToInt(age*2);
+                if (beat != Mathf.FloorToInt((age-dt)*2))
+                    audioBank.At((beat & 1)==0 ? VisitSound.Tick : VisitSound.Tock,body.position,.83f,.88f);
             }
             if (StepId == JobStep.Prove)
             {
