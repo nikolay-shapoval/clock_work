@@ -415,8 +415,23 @@ namespace LastMinute.EditorBuild
                 Tap(Part.Insert,.12f);
                 Tap(Part.Insert,1.76f);
                 Check(Current.Kit.Hits == 1,"Delay should cost one step");
+                var plate = Scene[Part.Plate].feedback;
+                Check(plate.Prompt == 0,"Caseback lit before the clamp was secure");
                 for(int i=0;i<4;i++) Tap(Part.Insert,.19f);
+                Check(Current.Kit.StepId == JobStep.ReturnPlate,"Battery clamp not secured");
+                if (Flag("-digitalManual"))
+                {
+                    Rig.To(ViewMode.Bench);
+                    Step(Scene.Project(Vector3.right*.91f));
+                    Rest(.94f);
+                    Shot("Digital-ReturnPlate");
+                }
+                Check(plate.surfaces.Length > 0 && plate.Prompt > .6f && Scene[Part.Insert].feedback.Prompt == 0
+                    && Scene[Part.FastenerA].feedback.Prompt == 0 && Scene[Part.FastenerB].feedback.Prompt == 0,
+                    "The caseback in the tray must be the only illuminated part after securing the clamp");
                 Tap(Part.Plate);
+                Check(plate.Prompt == 0 && Current.Kit.StepId == JobStep.Refit,"Caseback still lit during refit");
+                if (Rig.Mode != ViewMode.Work) Tap(Part.Workpiece,1.16f);
                 Tap(Part.FastenerB,.32f);
                 Check(Current.Kit.Holding,"Tray screw was not held for reassembly");
                 Tap(Part.FastenerSeatB,1.16f);

@@ -115,6 +115,12 @@ namespace LastMinute
 
         public override void Present(float time, bool returning) => Display(time,returning);
 
+        // The small steel back in the tray blends into the lining in the bench view.
+        protected override float GuideLight(Part id) =>
+            StepId == JobStep.ReturnPlate && id == Part.Plate
+                ? 1.02f + .24f*Mathf.Sin(age*4.3f)
+                : base.GuideLight(id);
+
         public override bool Accepts(Part id)
         {
             if (carriedBolt >= 0)
@@ -183,6 +189,7 @@ namespace LastMinute
                     }
                     break;
                 case JobStep.ReturnPlate:
+                    scene[Part.Plate].feedback.Prompt = 0;
                     Move(lid,lidSeat);
                     Enter(JobStep.Refit);
                     break;
