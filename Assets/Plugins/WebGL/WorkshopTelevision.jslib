@@ -21,21 +21,40 @@ mergeInto(LibraryManager.library, {
       var high = ctx.createBiquadFilter(), low = ctx.createBiquadFilter();
       high.type = 'highpass';
       high.frequency.value = 230;
+      high.Q.value = .707;
       high.channelCountMode = 'explicit';
       high.channelCount = 1;
       low.type = 'lowpass';
       low.frequency.value = 3400;
-      var sat = ctx.createWaveShaper(), curve = new Float32Array(129);
-      for (var i = 0; i < curve.length; ++i) {
-        var x = i / 64 - 1;
-        curve[i] = x * (1.13 - 0.17 * x * x);
-      }
-      sat.curve = curve;
+      low.Q.value = .707;
+      var sat = ctx.createWaveShaper();
+      s.highPass = high;
+      s.lowPass = low;
+      s.saturation = sat;
+      s.colour = -1;
+      TLMReceiver.colour(s,230,3400,.055);
       s.volume = ctx.createGain();
       s.volume.gain.value = 0;
       s.pan = ctx.createStereoPanner();
       source.connect(high).connect(low).connect(sat).connect(s.volume).connect(s.pan).connect(ctx.destination);
       s.nodes = [source, high, low, sat, s.volume, s.pan];
+    },
+
+    colour: function (s, high, low, distortion) {
+      if (s.colour === distortion) return;
+      s.colour = distortion;
+      var ctx = WEBAudio.audioContext;
+      s.highPass.frequency.setTargetAtTime(high,ctx.currentTime,.025);
+      s.lowPass.frequency.setTargetAtTime(low,ctx.currentTime,.025);
+      var curve = new Float32Array(257);
+      var drive = 1+distortion*6;
+      for (var i = 0; i < curve.length; ++i) {
+        var x = i / 128 - 1;
+        var compressed = Math.tanh(x*drive)/Math.tanh(drive);
+        var clean = x*(1.13-.17*x*x);
+        curve[i] = clean+(compressed-clean)*Math.min(1,distortion*1.65);
+      }
+      s.saturation.curve = curve;
     },
 
     stop: function () {
@@ -135,7 +154,7 @@ mergeInto(LibraryManager.library, {
   },
 
   TLM_TVPoll__deps: ['$TLMReceiver'],
-  TLM_TVPoll: function (id, gain, pan, allowAudio) {
+  TLM_TVPoll: function (id, gain, pan, allowAudio, high, low, distortion) {
     var s = TLMReceiver.active;
     if (!s || s.error) return s ? s.error : -2;
     if (s.paused || s.seeking) return s.uploaded ? 1 : 0;
@@ -143,6 +162,7 @@ mergeInto(LibraryManager.library, {
     if (s.hls) s.hls.step(now);
     if (s.nodes) {
       if (allowAudio && !s.enabled) s.enable();
+      TLMReceiver.colour(s,high,low,distortion);
       s.volume.gain.value = s.enabled ? gain : 0;
       s.pan.pan.value = pan;
     }

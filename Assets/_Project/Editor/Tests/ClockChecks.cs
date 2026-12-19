@@ -10,6 +10,18 @@ namespace LastMinute.EditorBuild
             public void TakeNew(Client client)
             {
                 Window(client);
+                if (client == Client.Astafiy)
+                {
+                    Rest(.24f);
+                    var alarm = Intro.Order.Kit;
+                    foreach (var surface in alarm.body.GetComponentsInChildren<MeshRenderer>())
+                        Check(surface.bounds.min.z > 6.03f,"The alarm crossed the sill before being raised");
+                    Shot("Alarm-BelowSill");
+                    Rest(1.66f);
+                    Shot("Alarm-Rise");
+                    Rest(.61f);
+                    Shot("Alarm-AtWindow");
+                }
                 WaitFor(VisitStage.Offer,5);
                 Rest(.55f);
                 Shot(client.ToString());

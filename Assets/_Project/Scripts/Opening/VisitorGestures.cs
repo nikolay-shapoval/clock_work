@@ -167,7 +167,7 @@ namespace LastMinute
             // There is no second clock to restart when the player can pick it up.
             float t = OfferTime;
             float lift = Ease(t/.91f);
-            float reach = Ease((t-.48f)/1.27f);
+            float reach = Ease((t-.98f)/.87f);
             float pulse = Mathf.Sin(3.43f*t);
             Vector3 at, tilt;
             float leftEdge, rightEdge;
@@ -200,7 +200,9 @@ namespace LastMinute
                     rightEdge = .82f;
                     break;
             }
-            var point = new Vector3(chest.position.x+at.x+.18f,2.02f,5.81f);
+            // Even the deep alarm case stays entirely behind the sill until
+            // its lower edge has cleared the opening.
+            var point = new Vector3(chest.position.x+at.x+.18f,2.02f,7.08f);
             point.y = Mathf.Lerp(point.y,at.y+.039f*breath,lift)+.139f*Mathf.Sin(Mathf.PI*reach);
             point.z = Mathf.Lerp(point.z,at.z+.041f*pulse,reach);
             point.x = Mathf.Lerp(point.x,at.x+.034f*breath,reach);

@@ -197,8 +197,8 @@ namespace LastMinute
             float across = Mathf.SmoothStep(0,1,time/.85f);
             float lift = Mathf.SmoothStep(0,1,(time-.85f)/(VisitorController.ReturnTravel-.85f));
             var pose = actor.ReturnedWatch;
-            // Cross below the opened sash first, then rise through the clear opening.
-            var approach = new Vector3(.72f,.94f,2.38f);
+            // Raise the watch inside the shop before carrying it across the sill.
+            var approach = new Vector3(.82f,4.58f,3.35f);
             var position = Vector3.Lerp(handoffPosition,approach,across);
             position.y += .33f*Mathf.Sin(across*Mathf.PI);
             position = Vector3.Lerp(position,pose.position,lift);

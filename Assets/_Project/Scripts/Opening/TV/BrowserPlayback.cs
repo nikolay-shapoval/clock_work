@@ -10,7 +10,7 @@ namespace LastMinute
     {
         const int Width = 384, Height = 288;
         [DllImport("__Internal")] static extern int TLM_TVOpen(string url, int loop, int width, int height, int preferMediaSource, double position);
-        [DllImport("__Internal")] static extern int TLM_TVPoll(int texture, float gain, float pan, int allowAudio);
+        [DllImport("__Internal")] static extern int TLM_TVPoll(int texture, float gain, float pan, int allowAudio, float high, float low, float distortion);
         [DllImport("__Internal")] static extern double TLM_TVPosition();
         [DllImport("__Internal")] static extern void TLM_TVPause(int suspended);
         [DllImport("__Internal")] static extern void TLM_TVStop();
@@ -35,11 +35,12 @@ namespace LastMinute
             mediaSource = TLM_TVOpen(url,loop ? 1 : 0,Width,Height,preferMediaSource ? 1 : 0,position) != 0;
         }
 
-        public void Poll(float dt, float gain, float pan, bool audioAllowed)
+        public void Poll(float dt, float gain, float pan, bool audioAllowed, TVSoundProfile reception)
         {
             // The browser audio graph feeds the same AudioContext as Unity,
             // outside AudioListener's gain node. Apply master gain exactly once.
-            int status = TLM_TVPoll(handle,gain*AudioListener.volume,pan,audioAllowed ? 1 : 0);
+            int status = TLM_TVPoll(handle,gain*AudioListener.volume,pan,audioAllowed ? 1 : 0,
+                reception.HighPass,reception.LowPass,reception.Distortion);
             if (status > 0) ready = true;
             if (status == -6) Ended = true;
             else if (status < 0) Error = status switch

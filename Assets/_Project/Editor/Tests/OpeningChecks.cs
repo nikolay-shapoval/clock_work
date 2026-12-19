@@ -57,6 +57,10 @@ namespace LastMinute.EditorBuild
                 var levels = new[] {Reception.Weak,Reception.Good,Reception.NearLoss,
                     Reception.SevereInterference,Reception.VeryWeak};
                 var interference = new[] {.43f,.10f,2.18f,1.48f,.89f};
+                var high = new[] {230f,145f,690f,470f,340f};
+                var low = new[] {3400f,4900f,1250f,1820f,2650f};
+                var distortion = new[] {.055f,.018f,.59f,.36f,.18f};
+                var speaker = Intro.sound.speaker;
                 for (int i=0;i<levels.Length;i++)
                 {
                     Tap(Part.TVCabinet,.58f);
@@ -64,13 +68,17 @@ namespace LastMinute.EditorBuild
                         "A cabinet strike did not cycle the five signals");
                     Check(Mathf.Approximately(tv.screen.material.GetFloat("_Signal"),interference[i]),
                         "CRT did not receive the selected signal strength");
+                    Check(Mathf.Approximately(speaker.GetComponent<AudioHighPassFilter>().cutoffFrequency,high[i]) &&
+                        Mathf.Approximately(speaker.GetComponent<AudioLowPassFilter>().cutoffFrequency,low[i]) &&
+                        Mathf.Approximately(speaker.GetComponent<AudioDistortionFilter>().distortionLevel,distortion[i]),
+                        "A cabinet strike did not change receiver sound");
                     Shot("TV-"+levels[i]);
                 }
                 Tap(Part.TVPower);
                 Check(!tv.Power,"Cabinet power");
                 Tap(Part.TVCabinet);
                 Check(tv.Quality == Reception.VeryWeak,"An unpowered TV changed reception");
-                Debug.Log("[TLM] Five CRT reception levels, cabinet strikes and power checked.");
+                Debug.Log("[TLM] Five CRT picture and audio reception levels, cabinet strikes and power checked.");
             }
 
             void CheckWallTime(OpeningSequenceController intro)

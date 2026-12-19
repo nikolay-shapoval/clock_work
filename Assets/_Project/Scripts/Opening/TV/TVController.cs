@@ -238,14 +238,14 @@ namespace LastMinute
             Debug.Log("[TV] No signal");
         }
 
-        void Receive(float dt, float gain)
+        void Receive(float dt, float gain, TVSoundProfile reception)
         {
             float pan = Vector3.Dot(listener.right,(screen.transform.position-listener.position).normalized);
             // Decoders update on player frames, even if several pointer samples
             // arrive in one frame. Their timeout measures real, unpaused time.
             float mediaDelta = lastMediaFrame == Time.frameCount ? 0 : Time.unscaledDeltaTime;
             lastMediaFrame = Time.frameCount;
-            player.Poll(mediaDelta,gain,Mathf.Clamp(pan*1.25f,-1,1),sound.Ready);
+            player.Poll(mediaDelta,gain,Mathf.Clamp(pan*1.25f,-1,1),sound.Ready,reception);
             var view = player.Picture;
             bool waiting = Status == ReceptionState.Connecting || Status == ReceptionState.LoadingFile;
             if (player.Ended && !online)
@@ -318,14 +318,16 @@ namespace LastMinute
                 _ => .89f
             };
             float level = Volume * duck * (Channel ? Channel.defaultVolume : .6f);
+            var reception = TVSoundProfile.For(Quality);
+            float programme = reception.GainAt(SignalTime,impactNoise);
             if (Power)
             {
                 if (Status == ReceptionState.Tuning && (tuning -= dt) <= 0) Connect();
-                if (Status != ReceptionState.Tuning && Status != ReceptionState.Static) Receive(dt,level);
+                if (Status != ReceptionState.Tuning && Status != ReceptionState.Static) Receive(dt,level*programme,reception);
                 if (Status == ReceptionState.Local && (untilSave -= dt) <= 0)
                     RememberPosition();
                 bool noise = Status != ReceptionState.Live && Status != ReceptionState.Local;
-                sound.Noise(level * (noise ? .38f : .024f*quality + impactNoise*.45f));
+                sound.Noise(level * (noise ? .38f : reception.Hiss + (1-programme)*.058f + impactNoise*.45f));
                 spill.intensity = (.94f + .047f * Mathf.Sin(SignalTime*14.3f)) * (noise ? .82f : 1f);
             }
             glass.SetFloat(Clock,SignalTime);

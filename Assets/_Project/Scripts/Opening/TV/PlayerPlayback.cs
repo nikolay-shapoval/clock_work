@@ -84,8 +84,11 @@ namespace LastMinute
         void Fail(VideoPlayer p, string reason) { if (p == player) Error = reason; }
         void End(VideoPlayer p) { if (p == player && !p.isLooping) Ended = true; }
 
-        public void Poll(float dt, float gain, float pan, bool audioAllowed)
+        public void Poll(float dt, float gain, float pan, bool audioAllowed, TVSoundProfile reception)
         {
+            if (high.cutoffFrequency != reception.HighPass) high.cutoffFrequency = reception.HighPass;
+            if (low.cutoffFrequency != reception.LowPass) low.cutoffFrequency = reception.LowPass;
+            if (speakerColour.distortionLevel != reception.Distortion) speakerColour.distortionLevel = reception.Distortion;
             source.volume = audioAllowed ? gain : 0;
             if (!player || !player.isPrepared || paused || seeking) return;
             if (player.frame != last) idle = 0;
