@@ -116,6 +116,9 @@ namespace LastMinute
             if (Stage == RepairStage.Extract && hand.Tool == Part.Tweezers &&
                 hand.Payload == Part.None && focus == Part.DamagedGear)
                 scene[Part.DamagedGear].feedback.Prompt = .95f;
+            if (Stage == RepairStage.Regulate && game.Balance.InTune && hand.Tool == Part.Driver &&
+                cameraRig.Inspecting)
+                pointer = PointerIcon.Slide;
 
             scene.Preview(preview);
             Transform lockPoint = Crystal.Moving ? Crystal.Lock : active != Part.None ? scene[active].focus : Scratches.Active ? Scratches.Tip : null;
@@ -127,7 +130,7 @@ namespace LastMinute
             cameraRig.Step(dt, Stage, hand.Busy, hand.Tool == Part.Loupe);
             if (Stage < RepairStage.Closing)
                 hints.DrawPointer(input.Position, pointer, label, dt, CaptionClearance(),
-                    string.IsNullOrEmpty(label) ? default : cameraRig.DialArea());
+                    string.IsNullOrEmpty(label) ? default : cameraRig.DialArea(),game.Balance,scene.DirectTouch);
         }
 
         float CaptionClearance()

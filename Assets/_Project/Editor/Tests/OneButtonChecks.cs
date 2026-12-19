@@ -110,9 +110,21 @@ namespace LastMinute.EditorBuild
                 var end = start+Vector2.right*(Mathf.Max(105,Screen.height*.34f)*.77f);
                 Step(start,true,true);
                 Step(start,held:true);
+                var needle = Sequence.hints.cursor.transform.Find("Calibration needle").GetComponent<UnityEngine.UI.Image>();
+                Check(Sequence.hints.ShowingSlide && needle.rectTransform.anchoredPosition.x < 0,
+                    "Calibration cursor does not show the slow offset");
                 Shot("CalibrationArrow");
+                Step(start+(end-start)/.77f,held:true);
+                Check(needle.rectTransform.anchoredPosition.x > 0,"Calibration needle did not move to the fast side");
                 Step(end,held:true);
+                Check(Game.Balance.InTune && needle.color == Sequence.hints.mint &&
+                    Mathf.Abs(needle.rectTransform.anchoredPosition.x) < .1f,"Calibration cursor did not show the target");
+                Shot("CalibrationCentred");
                 Step(end,up:true);
+                Rest(.6f);
+                var settling = (RectTransform)Sequence.hints.cursor.transform.Find("Calibration settling");
+                Check(Sequence.hints.ShowingSlide && settling.gameObject.activeSelf && settling.sizeDelta.x > 0,
+                    "Calibration feedback disappeared during settling");
                 Rest(4);
                 Expect(RepairStage.Close);
                 Shot("CalibrationGlow");
@@ -266,10 +278,10 @@ namespace LastMinute.EditorBuild
                 Check(Shift.Day.Clock >= 5 && Shift.Day.Clock < 8.04f,"First knock not within 5–8 seconds");
                 Shot("FirstKnock");
                 Rig.To(ViewMode.Bench);
-                Step(last,rightDown:true);
-                Step(last,rightUp:true);
+                Check(Shift.CameraBackSuggested,"Waiting customer does not prompt a camera change");
+                CameraButtonClick();
                 Rest(.9f);
-                Check(Rig.Mode == ViewMode.Room,"Back did not immediately show the window");
+                Check(Rig.Mode == ViewMode.Room,"Camera indicator did not immediately show the window");
                 Window(Client.Gagik);
                 WaitFor(VisitStage.Payment,7);
                 Rest(.4f);

@@ -79,6 +79,44 @@ namespace LastMinute.EditorBuild
                 Check(Controls.Touching && Scene.DirectTouch,"Touch was mistaken for a mouse");
             }
 
+            void CameraButtonClick()
+            {
+                var settings = InputSystem.settings;
+                var mode = settings.updateMode;
+                var background = settings.backgroundBehavior;
+                var focus = settings.editorInputBehaviorInPlayMode;
+                var device = InputSystem.AddDevice<Mouse>();
+                try
+                {
+                    settings.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
+                    settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                    settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+                    Pump();
+                    var button = (RectTransform)Sequence.hints.canvas.transform.Find("Step back");
+                    Check(button.gameObject.activeInHierarchy,"Camera indicator missing");
+                    Canvas.ForceUpdateCanvases();
+                    Vector2 at = RectTransformUtility.WorldToScreenPoint(null,button.position);
+                    Check(Mathf.Abs(at.x-Screen.width*.5f)<3 && at.y<Screen.height*.12f,
+                        "Camera indicator is not at the bottom centre");
+                    InputSystem.QueueStateEvent(device,new MouseState {position=at}.WithButton(MouseButton.Left));
+                    Pump();
+                    Check(delivered.RightDown && delivered.RightUp && !delivered.Down,
+                        "Camera indicator did not produce the Back action");
+                    Pump();
+                    InputSystem.QueueStateEvent(device,new MouseState {position=at});
+                    Pump();
+                    Check(!delivered.Down && !delivered.Up &&
+                        !delivered.RightDown && !delivered.RightUp,"Camera input leaked into the scene");
+                }
+                finally
+                {
+                    InputSystem.RemoveDevice(device);
+                    settings.updateMode = mode;
+                    settings.backgroundBehavior = background;
+                    settings.editorInputBehaviorInPlayMode = focus;
+                }
+            }
+
             void DeviceAction(Part part,float hold = 0,float wait = .4f)
             {
                 Aim(part);

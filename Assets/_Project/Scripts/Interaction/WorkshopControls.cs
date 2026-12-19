@@ -59,7 +59,7 @@ namespace LastMinute
             nextMenuMove = 0;
             if (state == Session.Paused || state == Session.Title || state == Session.Finished)
             {
-                secondary = false;
+                secondary = cameraPress = false;
                 if (EventSystem.current) EventSystem.current.SetSelectedGameObject(null);
             }
         }
@@ -73,7 +73,7 @@ namespace LastMinute
                     game.repair.ReleaseGesture();
                 finger = -1;
                 multiple = overControl = pending = false;
-                primary = secondary = relative = menuHold = false;
+                primary = secondary = relative = menuHold = cameraPress = false;
                 nextMenuMove = nextZoom = 0;
             }
             if (Mode != device)
@@ -118,6 +118,7 @@ namespace LastMinute
             if (EventSystem.current) EventSystem.current.sendNavigationEvents = false;
             var frame = Touching ? ReadTouch(mouse.Escape,mouse.Activate,dt) :
                 ReadDesktop(mouse,keys,pad,dt);
+            nav.Feedback(frame.Position);
             lastMouse = mouse.Position;
             var pointer = game.repair.hints.pointer.transform;
             float scale = VirtualCursor ? 1.65f : 1;
@@ -183,7 +184,7 @@ namespace LastMinute
                 bool back = nav.BackAt(point);
                 overControl = pause || back;
                 if (overControl)
-                    return new PointerFrame(previous,default,rightDown:back,rightUp:back,escape:pause);
+                    return new PointerFrame(point,default,rightDown:back,rightUp:back,escape:pause);
 
                 // On an inspectable face a second finger can land one or two
                 // frames later. Buffer the first contact briefly, but never

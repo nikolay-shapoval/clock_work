@@ -13,6 +13,18 @@ namespace LastMinute
         bool gesture, sweeping, usedBack;
         public bool CanPan => cameraRig.Narrow && !HandsFull && !Motion && !gesture &&
             (!opening.Serving && DeskView || VisitorProps && cameraRig.Mode == ViewMode.Counter);
+        public bool CameraBackSuggested
+        {
+            get
+            {
+                if (opening.Waiting) return cameraRig.Mode != ViewMode.Room ||
+                    cameraRig.Narrow && Mathf.Abs(cameraRig.Look) > .1f;
+                var drawer = Active?.Required ?? Drawer.None;
+                if (drawer == Drawer.None || opening.Serving || cabinet.Looking || cabinet.Busy) return false;
+                Vector3 p = scene.view.WorldToViewportPoint(cabinet.slots[(int)drawer].face.Centre);
+                return !DeskView || p.z <= 0 || p.x < .04f || p.x > .96f || p.y < .04f || p.y > .96f;
+            }
+        }
 
         void ViewGesture(PointerFrame input)
         {

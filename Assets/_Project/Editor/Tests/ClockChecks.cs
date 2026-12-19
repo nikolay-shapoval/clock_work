@@ -124,9 +124,13 @@ namespace LastMinute.EditorBuild
                 Supply(Drawer.Keys);
                 Tap(Part.Insert,.14f);
                 Tap(Part.Seat);
+                Check(kit.StepId == JobStep.WindAlarm && Scene[Part.Insert].feedback.Prompt > 1 &&
+                    kit.square.Find("Target glow").gameObject.activeSelf,"Alarm winding target is unclear");
+                Shot("Alarm-WindPrompt");
                 Tap(Part.Key,.24f);
                 Check(Hand.Tool == Part.Key,"Alarm winding tool");
                 Tap(Part.Insert,1.07f);
+                Check(!kit.square.Find("Target glow").gameObject.activeSelf,"Winding prompt survived winding");
                 Check(!kit.marker || !kit.marker.gameObject.activeSelf,"Wrong alarm target is still shown");
                 Check(Scene[Part.Test].focus.IsChildOf(kit.hammer),"Test target is not the striker");
                 Shot("Alarm-Striker");

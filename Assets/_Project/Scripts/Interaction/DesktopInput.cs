@@ -64,7 +64,7 @@ namespace LastMinute
     {
         Vector2 lastMouse, previousDirection;
         float acceleration;
-        bool primary, secondary, reserveHatch, relative, menuHold;
+        bool primary, secondary, reserveHatch, relative, menuHold, cameraPress;
         int previousZoom;
 
         // Overlapping presses of E, the trigger and the mouse share a single
@@ -148,6 +148,16 @@ namespace LastMinute
             previousZoom = zoom;
             primary = action;
             secondary = !pause && holdingBack;
+            if (cameraPress)
+            {
+                cameraPress = action;
+                return new PointerFrame(point,default,escape:pause,activate:hatch);
+            }
+            if (down && nav.BackAt(point))
+            {
+                cameraPress = action;
+                return new PointerFrame(point,default,rightDown:true,rightUp:true,escape:pause);
+            }
             return new PointerFrame(point,point-start,down,action,up,back,holdingBack,releaseBack,scroll,pause,hatch);
         }
     }

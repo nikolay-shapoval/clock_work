@@ -182,7 +182,8 @@ namespace LastMinute
             if (wasCatching != frozen) repair.Radio.Pause(frozen);
             opening.sound.Wind(opening.hatch.Angle,frozen,dt);
             opening.stop.Step(dt);
-            if (manager.Controls.Touching || (!manager.Controls.VirtualCursor && manager.ui.language.Contains(input.Position)))
+            if (manager.Controls.Touching && !hints.ShowingSlide ||
+                (!manager.Controls.VirtualCursor && manager.ui.language.Contains(input.Position)))
                 hints.pointer.alpha = 0;
         }
 

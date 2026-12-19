@@ -11,6 +11,7 @@ namespace LastMinute
         int beatIndex, lastHit;
         bool ringing;
         Transform windingContact;
+        GameObject windingGlow;
         Quaternion lastStrikePose;
         protected override float CarryHeight => 1.17f;
         public override Part RequiredTool => StepId == JobStep.WindAlarm ? Part.Key : Part.None;
@@ -28,10 +29,13 @@ namespace LastMinute
             focus.localPosition = new Vector3(0,.061f,.32f);
             target.focus = focus;
             target.feedback.surfaces = hammer.GetComponentsInChildren<MeshRenderer>(true);
+            var disc = game.repair.scene[Part.Cover].transform.Find("Crystal").GetComponent<MeshFilter>().sharedMesh;
+            windingGlow = TargetGlow.Create(square,disc,Vector3.up*.116f,.405f);
         }
 
         public override void Suspend()
         {
+            windingGlow.SetActive(false);
             if (StepId == JobStep.Rhythm) RestartBeat();
         }
 
@@ -66,7 +70,7 @@ namespace LastMinute
         {
             if (StepId == JobStep.Rhythm && id == Part.Test)
                 return Beat ? 1.26f : .43f;
-            if (StepId == JobStep.WindAlarm && id == Part.Insert) return .93f;
+            if (StepId == JobStep.WindAlarm && id == Part.Insert) return 1.26f+.34f*Mathf.Sin(age*5.2f);
             if (StepId == JobStep.FaceUp && id == Part.Workpiece) return .48f+.12f*Mathf.Sin(age*4.3f);
             return base.GuideLight(id);
         }
@@ -101,6 +105,7 @@ namespace LastMinute
                     Lock = windingContact;
                     timer = 0;
                     ringing = true;
+                    windingGlow.SetActive(false);
                     audioBank.Play(VisitSound.Ratchet);
                     break;
                 case JobStep.Rhythm:
@@ -132,6 +137,8 @@ namespace LastMinute
 
         protected override void Animate(float dt)
         {
+            bool guide = StepId == JobStep.WindAlarm && !ringing;
+            if (windingGlow.activeSelf != guide) windingGlow.SetActive(guide);
             seconds.localRotation = Quaternion.Euler(0,Mathf.Floor(order.ServiceTime)*6,0);
             if (StepId == JobStep.RemoveFault)
                 broken.localRotation = Quaternion.Euler(0,78*age+33*Mathf.Sin(5*age),0);

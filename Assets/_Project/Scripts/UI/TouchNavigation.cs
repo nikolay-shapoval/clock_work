@@ -3,12 +3,16 @@ using UnityEngine.UI;
 
 namespace LastMinute
 {
-    /// <summary>Touch-only equivalents of Back and Escape. All work on a clock,
+    /// <summary>On-screen camera navigation and the touch Escape control. All work on a clock,
     /// including the timed gestures, still happens on its 3D components.</summary>
     public sealed class TouchNavigation
     {
         readonly GameManager game;
         readonly RectTransform pause, back, left, right, languages;
+        readonly RectTransform backArrows;
+        readonly Image backPanel;
+        readonly Image[] backMarks;
+        readonly Color gold = new Color(.97f,.856f,.65f,.97f);
         readonly CanvasScaler scaler;
         readonly Vector2 oldAnchor;
         bool mobile;
@@ -21,7 +25,19 @@ namespace LastMinute
             languages = (RectTransform)game.ui.language.transform;
             oldAnchor = languages.anchoredPosition;
             pause = Icon(canvas.transform,"Pause",false);
-            back = Icon(canvas.transform,"Step back",true);
+            back = Shape(canvas.transform,"Step back",0,0,124,62,0,Color.clear);
+            back.anchorMin = back.anchorMax = new Vector2(.5f,0);
+            back.SetSiblingIndex(game.repair.hints.transform.GetSiblingIndex());
+            backPanel = Shape(back,"Panel",0,0,108,46,0,new Color(.078f,.057f,.044f,.82f)).GetComponent<Image>();
+            backArrows = Shape(back,"Change view",0,0,64,40,0,Color.clear);
+            backMarks = new Image[4];
+            for (int row=0;row<2;row++)
+            for (int side=0;side<2;side++)
+            {
+                int sign = side == 0 ? -1 : 1;
+                backMarks[row*2+side] = Shape(backArrows,"Chevron",sign*8.3f,7-row*12,
+                    23,4.6f,sign*38,gold).GetComponent<Image>();
+            }
             left = Icon(canvas.transform,"Look left",true);
             right = Icon(canvas.transform,"Look right",true);
             left.anchorMin = left.anchorMax = new Vector2(0,.5f);
@@ -71,7 +87,8 @@ namespace LastMinute
             languages.localScale = Vector3.one*(touch ? 1.29f : 1);
             languages.anchoredPosition = touch ? new Vector2(-105,-48) : oldAnchor;
             pause.anchoredPosition = new Vector2(50,-48);
-            back.anchoredPosition = new Vector2(130,-48);
+            back.anchoredPosition = new Vector2(0,32);
+            back.localScale = Vector3.one*(touch ? 1.14f : 1);
         }
 
         public void Show(bool touch)
@@ -82,9 +99,26 @@ namespace LastMinute
             bool pan = active && game.shift.CanPan;
             Visible(left,pan && rig.Look > -.99f);
             Visible(right,pan && rig.Look < .99f);
-            bool canReturn = play && (!game.opening.Serving || game.opening.Choosing && game.shift.ledger.Open);
+            bool canReturn = active && (!game.opening.Serving ||
+                game.opening.Choosing && game.shift.ledger.Open ||
+                game.opening.remote.Held || game.repair.Coffee.Drinking) && !game.opening.Catching;
             Visible(pause,play);
             Visible(back,canReturn);
+            game.repair.hints.AvoidCameraButton(canReturn);
+            backArrows.localRotation = Quaternion.Euler(0,0,rig.Mode == ViewMode.Room ? 180 : 0);
+        }
+
+        public void Feedback(Vector2 point)
+        {
+            if (!back.gameObject.activeSelf) return;
+            bool needed = game.shift.CameraBackSuggested;
+            bool hover = Inside(back,point);
+            float pulse = needed ? .55f+.45f*Mathf.Sin(Time.unscaledTime*5) : 0;
+            float light = Mathf.Max(pulse,hover ? .8f : 0f);
+            var tint = Color.Lerp(gold,new Color(1,.79f,.12f),light);
+            foreach (var mark in backMarks) mark.color = tint;
+            backPanel.color = Color.Lerp(new Color(.078f,.057f,.044f,.82f),
+                new Color(.40f,.25f,.025f,.97f),light);
         }
 
         static void Visible(RectTransform icon,bool show)
