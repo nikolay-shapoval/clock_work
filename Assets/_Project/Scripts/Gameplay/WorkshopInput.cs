@@ -4,7 +4,7 @@ namespace LastMinute
 {
     public sealed partial class RepairSequenceController
     {
-        bool MayPick(Part id)
+        internal bool MayPick(Part id)
         {
             if (id == Part.Crystal || id == Part.Cover && Stage == RepairStage.Unlatch)
                 return Stage == RepairStage.Unlatch && Crystal.Pickable(id,hand.Tool);

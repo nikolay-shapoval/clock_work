@@ -57,7 +57,9 @@ namespace LastMinute
             if (gesture || repair.Coffee.Drinking) return false;
             if (id == Part.Handle) return opening.Waiting && DeskView;
             if (id == Part.Pen || id == Part.Ledger || Box(id) || DrawerFace(id)) return DeskView && !HandsFull;
-            if (Storage.Pocket) return false; // The original repair owns all remaining hits.
+            // Include the pocket repair's actual hit targets before considering the
+            // mat rim. An instrument can extend over that rim in the seated view.
+            if (Storage.Pocket) return repair.MayPick(id);
             if (id == Part.Tray) return Kit && Kit.Accepts(id);
             if (Kit && Kit.Holding && WorkshopText.Tool(id)) return false;
             if (id >= Part.Workpiece)

@@ -55,7 +55,21 @@ namespace LastMinute.EditorBuild
                 Expect(RepairStage.LiftBridge);
                 Click(Part.Bridge);
                 Check(!Hand.Busy,"Bridge automatically picked up the tweezers");
-                Click(Part.Tweezers);
+                // The tweezers rest beside the back rim of the mat. In the
+                // seated view their visible upper jaw projects onto the rim,
+                // where a click formerly triggered the camera's Back action.
+                Rig.To(ViewMode.Bench);
+                Rest(1.15f);
+                var tweezers = (BoxCollider)Scene[Part.Tweezers].contact;
+                var jaw = tweezers.transform.TransformPoint(tweezers.center+Vector3.right*.075f);
+                var jawPoint = Scene.Project(jaw);
+                var matPoint = Scene.OnPlane(jawPoint,.067f);
+                Check(matPoint.z >= 1.67f && jawPoint.x >= 0 && jawPoint.x < Screen.width &&
+                    jawPoint.y >= 0 && jawPoint.y < Screen.height,"Tweezers regression was not on the visible mat rim");
+                Click(jawPoint);
+                Check(Hand.Tool == Part.Tweezers && Rig.Mode == ViewMode.Watch,
+                    "Clicking the tweezers activated the camera's Back action");
+                Rest(.95f);
                 Click(Part.Bridge);
                 Click(At(Part.Tray));
                 Rest();
