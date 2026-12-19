@@ -1,0 +1,276 @@
+using UnityEngine;
+
+namespace LastMinute
+{
+    public sealed partial class RepairSequenceController
+    {
+        const float HoldDelay = .21f;
+        // A fresh spring reaches the middle of the green band after about 960°.
+        public float WindHoldSeconds { get; set; } = 2.8f;
+        float steady, motionTravel, alignTime;
+        bool circular;
+        public bool MidGesture => Crystal.Moving || active != Part.None || watch.inspection.Dragging || watch.lid.Moving || Scratches.Active;
+        public bool PartsSettling
+        {
+            get
+            {
+                if (Crystal.Spare.movable.Returning) return true;
+                foreach (var item in scene.objects)
+                    if (item.movable && item.id < Part.Remote && !WorkshopText.Tool(item.id) && item.movable.Returning)
+                        return true;
+                return false;
+            }
+        }
+
+        public void PutBack()
+        {
+            if (hand.Payload != Part.None)
+            {
+                hand.Deposit(scene[hand.Payload].movable.home);
+                grabbed = dragging = fromTurn = false;
+                alignTime = 0;
+            }
+            else Cancel();
+        }
+
+        void Carry(PointerFrame input, float dt)
+        {
+            Part part = hand.Payload;
+            SnapPoint point = scene.Nearest(part, input.Position, canPlace);
+            bool inTray = point && point.destination == Part.Tray && scene[Part.Tray].contact.bounds
+                .IntersectRay(scene.view.ScreenPointToRay(input.Position));
+            bool close = point && (inTray || point.InReach(scene.view, input.Position));
+            bool angle = close && point.Aligned(hand.Orientation);
+            if (!close || angle || !input.Held || input.RightHeld) alignTime = 0;
+            else if (!point.Aligned(hand.Orientation))
+            {
+                alignTime += dt;
+                if (alignTime >= .14f)
+                {
+                    float error = point.AngularError(hand.Orientation);
+                    hand.Rotate(-Mathf.Clamp(error,-142*dt,142*dt));
+                    preview = point;
+                    pointer = PointerIcon.Rotate;
+                    if (point.Aligned(hand.Orientation)) Place(point);
+                    return;
+                }
+            }
+            bool release = input.Down || input.Up && dragging && !fromTurn;
+            if (input.Up)
+            {
+                grabbed = dragging = fromTurn = false;
+            }
+            if (close && angle)
+            {
+                preview = point;
+                pointer = PointerIcon.Valid;
+                label = point.destination == Part.Tray ? "Set in tray" :
+                    part == Part.SpareGear ? "Seat wheel" : "Place";
+                if (release || input.Up) Place(point);
+                return;
+            }
+
+            pointer = close || dragging ? PointerIcon.Invalid : PointerIcon.Hold;
+            if (close)
+            {
+                bool clockwise = point.AngularError(hand.Orientation) < 0;
+                label = clockwise ? "Scroll up to align" : "Scroll down to align";
+            }
+            if (!release) return;
+            if (close)
+            {
+                Deny("Rotate until the marks meet. Scroll or hold the right button and drag.");
+                return;
+            }
+
+            // A missed click keeps the part in hand. A released drag drops it
+            // safely back to its last committed position.
+            if (input.Up)
+            {
+                if (part == Part.Bridge) hand.ReturnAll(true);
+                else hand.Deposit(scene[part].movable.home, true);
+            }
+        }
+
+        void Place(SnapPoint point)
+        {
+            Part part = hand.Payload;
+            if (Crystal.Accepts(part,point.destination))
+            {
+                Crystal.Install();
+                preview = null;
+                grabbed = dragging = false;
+                cameraRig.Nudge(.04f);
+                return;
+            }
+            if (!game.Place(part, point.destination)) return;
+            hand.Deposit(point.Anchor);
+            preview = null;
+            grabbed = dragging = false;
+            cameraRig.Nudge(.045f);
+            if (point.destination == Part.Tray)
+            {
+                Play(Cue.Tink, WorkshopText.Screw(part) ? 1.22f : .84f);
+                if (part == Part.Bridge || Stage == RepairStage.LiftBridge) hand.ReturnAll();
+            }
+            else if (WorkshopText.Screw(part))
+            {
+                Play(Cue.ScrewIn);
+                Tell("Hold the screw and circle clockwise to tighten.");
+            }
+            else
+            {
+                Play(part == Part.SpareGear ? Cue.Seat : Cue.Bridge);
+                hand.ReturnAll();
+            }
+        }
+
+        void BeginTurn(Part id)
+        {
+            active = id;
+            grabbed = dragging = false;
+            motion.Reset();
+            steady = motionTravel = 0;
+            circular = false;
+            turnAudio = wrongWay = 0;
+            Play(Cue.Grip);
+            if (id == Part.Arbor) Tell("Turn clockwise. Release in the green band.");
+            else if (id == Part.Adjuster) Tell("Drag sideways until the needle stays in the green.");
+            else Tell(Stage == RepairStage.Fasten ? "Hold and circle clockwise." : "Hold and circle anticlockwise.");
+        }
+
+        void Manipulate(PointerFrame input, float dt)
+        {
+            focus = active;
+            if (input.Up || !input.Held)
+            {
+                if (active == Part.Arbor) FinishWinding();
+                active = Part.None;
+                return;
+            }
+            if (active == Part.Adjuster)
+            {
+                Adjust(input);
+                return;
+            }
+
+            Vector2 centre = scene.Centre(active);
+            bool winding = active == Part.Arbor;
+            bool clockwise = winding || Stage == RepairStage.Fasten;
+            float change = motion.Sample(input.Position, centre, 9 * InteractionManager.UIScale)
+                * (clockwise ? -1 : 1) * Mathf.Sqrt(cameraRig.Sensitivity);
+            motionTravel += Mathf.Abs(change);
+            if (motionTravel > 7) circular = true;
+            if (!circular)
+            {
+                steady = input.Delta.sqrMagnitude < 9*InteractionManager.UIScale*InteractionManager.UIScale ? steady+dt : 0;
+                // The ratchet still applies resistance. A circular gesture
+                // disables the automatic turn for the rest of this press.
+                float degreesPerSecond = winding ? 960f/Mathf.Max(.55f,WindHoldSeconds-HoldDelay) : 563f;
+                change = steady > HoldDelay ? degreesPerSecond*dt : 0f;
+            }
+            if (change < 0) wrongWay -= change;
+            else wrongWay = Mathf.Max(0, wrongWay - change);
+            if (wrongWay > 62)
+            {
+                Tell(clockwise ? "The ratchet turns clockwise." : "Go anticlockwise to loosen it.", 2.1f);
+                wrongWay = 0;
+            }
+            pointer = PointerIcon.Rotate;
+            change = Mathf.Clamp(change, 0, 75);
+            if (winding)
+            {
+                Wind(centre, change);
+                return;
+            }
+
+            float before = game.Assembly.Screw(active).Lift;
+            bool done = game.Turn(active, change);
+            float lift = game.Assembly.Screw(active).Lift;
+            hand.Roll += change * (clockwise ? -1 : 1);
+            turnAudio += Mathf.Abs(lift - before);
+            if (turnAudio >= .105f)
+            {
+                turnAudio -= .105f;
+                Play(Cue.Turn, .96f + .18f * lift);
+            }
+            hints.TurnGuide(centre, clockwise ? 1 - lift : lift, clockwise,
+                clockwise ? "CLOCKWISE" : "ANTICLOCKWISE", false);
+            if (!done) return;
+            if (clockwise)
+            {
+                Play(Cue.Lock);
+                if (Stage == RepairStage.Wind) hand.ReturnAll();
+                else Remind();
+            }
+            else
+            {
+                Play(Cue.Unseat);
+                hand.Lift(active);
+                fromTurn = true;
+                Tell("The screw is on the tip. Move it to the tray and click.");
+            }
+            active = Part.None;
+        }
+
+        void Wind(Vector2 centre, float change)
+        {
+            var spring = game.Spring;
+            bool slipped = spring.Slipped;
+            game.Wind(change);
+            if (!slipped)
+            {
+                hand.Roll -= change;
+                turnAudio += change;
+                if (turnAudio > 28f)
+                {
+                    turnAudio %= 28;
+                    Play(Cue.Ratchet, .74f + .76f * spring.Tension);
+                    cameraRig.Nudge(.015f + spring.Tension * .033f);
+                }
+            }
+            if (spring.Slipped && !slipped)
+            {
+                game.Statistics.Mistake();
+                gauge.Slip();
+                Play(Cue.Slip);
+                cameraRig.Nudge(.13f);
+                Tell("Too tight. Release the key and try again.");
+            }
+            hints.TurnGuide(centre, spring.Tension, true,
+                spring.Slipped ? "TOO TIGHT" : spring.InRange ? "RELEASE" : "CLOCKWISE", spring.Slipped);
+        }
+
+        void FinishWinding()
+        {
+            bool slipped = game.Spring.Slipped;
+            if (game.ReleaseKey())
+            {
+                Play(Cue.Lock);
+                hand.ReturnAll();
+            }
+            else
+            {
+                Tell(slipped ? "The spring has eased. Wind a little further." :
+                    "A little more. Hold and turn clockwise.");
+            }
+        }
+
+        void Adjust(PointerFrame input)
+        {
+            pointer = PointerIcon.Slide;
+            float amount = input.Delta.x * cameraRig.Sensitivity / Mathf.Max(105, Mathf.Min(Screen.width,Screen.height) * .34f);
+            float before = game.Balance.Offset;
+            game.Adjust(amount);
+            var balance = game.Balance;
+            hand.Roll = -balance.Offset * 110;
+            turnAudio += Mathf.Abs(balance.Offset - before);
+            if (turnAudio > .087f)
+            {
+                turnAudio = 0;
+                Play(Cue.Trim, 1 + balance.Offset * .14f);
+            }
+            label = balance.InTune ? "Steady…" : balance.Offset < 0 ? "Slow  ·  slide right" : "Fast  ·  slide left";
+        }
+    }
+}

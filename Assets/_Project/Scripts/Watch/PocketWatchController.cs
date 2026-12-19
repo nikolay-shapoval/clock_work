@@ -1,0 +1,44 @@
+using UnityEngine;
+
+namespace LastMinute
+{
+    public sealed class PocketWatchController : MonoBehaviour
+    {
+        public InspectableObject inspection;
+        public WatchCoverController lid;
+        public GearController[] wheels;
+        public ScrewController[] screws;
+        public Transform balance, regulator, coil, windingSquare;
+        public WatchHandController hands;
+        public GameObject[] alignmentMarks;
+        public GameObject[] bridgePosts;
+        public GameObject barrelIndex;
+        public GameObject adjusterIndex;
+        public GameObject[] holes;
+
+        public void Step(GameProgressManager game, float dt)
+        {
+            lid.Step(game.Stage, dt);
+            double beats = game.Balance.Beats;
+            foreach (var wheel in wheels) wheel.Set(beats, game.Spring.Turns);
+            foreach (var s in screws) s.Step(game.Assembly.Screw(s.screw.id));
+            float swing = game.Spring.Running ? Mathf.Sin((float)(beats * Mathf.PI)) : 0f;
+            balance.localRotation = Quaternion.Euler(0, swing * 56, 0);
+            coil.localScale = Vector3.one * (1f - swing * .09f);
+            regulator.localRotation = Quaternion.Euler(0, game.Balance.Offset * 85, 0);
+            windingSquare.localRotation = Quaternion.Euler(0, game.Spring.Turns * 360, 0);
+            hands.Set(beats);
+            foreach (var mark in alignmentMarks) Toggle(mark, game.Stage == RepairStage.Replace);
+            foreach (var post in bridgePosts) Toggle(post, game.Stage == RepairStage.RefitBridge);
+            Toggle(barrelIndex, game.Stage == RepairStage.Wind);
+            Toggle(adjusterIndex, game.Stage == RepairStage.Regulate);
+            Toggle(holes[0], game.Assembly.Vacant(Part.LeftHole));
+            Toggle(holes[1], game.Assembly.Vacant(Part.RightHole));
+        }
+
+        static void Toggle(GameObject item, bool show)
+        {
+            if (item && item.activeSelf != show) item.SetActive(show);
+        }
+    }
+}

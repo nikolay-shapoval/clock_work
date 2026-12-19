@@ -1,0 +1,60 @@
+Shader "The Last Minute/Optical Glass"
+{
+    Properties
+    {
+        _Power("Magnification", Range(1,2)) = 1
+        _Tint("Glass",Color) = (.62,.75,.77,1)
+    }
+    SubShader
+    {
+        Tags {"RenderPipeline"="UniversalPipeline" "Queue"="Transparent+20" "RenderType"="Transparent"}
+        Pass
+        {
+            ZWrite Off
+            Cull Back
+            Blend SrcAlpha OneMinusSrcAlpha
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 3.0
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float _Power;
+                half4 _Tint;
+            CBUFFER_END
+            struct V { float4 pos : SV_POSITION; float2 disk : TEXCOORD0; float2 middle : TEXCOORD1; float drift : TEXCOORD2; };
+            V Vert(float3 v: POSITION)
+            {
+                V o;
+                o.pos = TransformObjectToHClip(v);
+                o.disk = v.xz;
+                float3 middle = TransformObjectToWorld(float3(0,0,0));
+                float4 centre = ComputeScreenPos(TransformWorldToHClip(middle));
+                o.middle = centre.xy/centre.w;
+                float3 eye = normalize(GetCameraPositionWS()-middle);
+                o.drift = eye.z + eye.x*.54;
+                return o;
+            }
+            half4 Frag(V input) : SV_Target
+            {
+                float2 screen = GetNormalizedScreenSpaceUV(input.pos);
+                float r = dot(input.disk,input.disk);
+                float2 refracted = input.middle+(screen-input.middle)*(1./_Power + r*.019);
+                // URP uses a point sampler for its full-resolution opaque copy.
+                // Sample it linearly so the optical enlargement has smooth detail.
+                float2 uv = ClampAndScaleUVForBilinear(UnityStereoTransformScreenSpaceTex(refracted),
+                    _CameraOpaqueTexture_TexelSize.xy);
+                half3 surface = SAMPLE_TEXTURE2D_X(_CameraOpaqueTexture,sampler_LinearClamp,uv).rgb;
+                float streak = input.disk.x - .42*input.disk.y + .37*input.drift;
+                float shine = .13*(1-smoothstep(.074,.26,abs(streak+.43)));
+                shine += .18*(1-smoothstep(.012,.07,abs(streak+.68)));
+                shine += .08*smoothstep(.64,1,r);
+                float edge = 1.-.15*smoothstep(.76,.999,r);
+                if (_Power < 1.01) return half4(_Tint.rgb*1.6,shine*.67+.013);
+                return half4(surface*edge*half3(.97,.997,1.07)+_Tint.rgb*shine,1);
+            }
+            ENDHLSL
+        }
+    }
+}

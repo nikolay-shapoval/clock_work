@@ -1,0 +1,108 @@
+using UnityEngine;
+
+namespace LastMinute
+{
+    // Physical controls use the same commands as the remote.
+    public sealed class TelevisionControls : MonoBehaviour
+    {
+        public TVController receiver;
+        public Transform channelKnob, volumeKnob, powerButton;
+        Quaternion rest;
+        Vector3 switchRest;
+        float depression, shake, travel;
+        Part turning;
+        bool moved;
+        int direction;
+
+        void Awake()
+        {
+            rest = transform.localRotation;
+            switchRest = powerButton.localPosition;
+        }
+
+        public static bool IsControl(Part part) => part == Part.TVPower ||
+            part == Part.TVTuner || part == Part.TVVolume || part == Part.TVCabinet;
+
+        void Turn(Part part, int sign)
+        {
+            receiver.Press(part == Part.TVTuner
+                ? (sign > 0 ? Part.ChannelUp : Part.ChannelDown)
+                : (sign > 0 ? Part.VolumeUp : Part.VolumeDown),true);
+        }
+
+        public bool Touch(PointerFrame input, Part focus, Camera camera)
+        {
+            if (input.RightDown) turning = Part.None;
+            if (input.Down)
+            {
+                if (focus == Part.TVPower)
+                {
+                    depression = .2f;
+                    receiver.Press(Part.Power,true);
+                    return true;
+                }
+                if (focus == Part.TVCabinet)
+                {
+                    shake = .36f;
+                    receiver.Strike();
+                    return true;
+                }
+                if (focus == Part.TVTuner || focus == Part.TVVolume)
+                {
+                    turning = focus;
+                    travel = 0;
+                    moved = false;
+                    Transform knob = focus == Part.TVTuner ? channelKnob : volumeKnob;
+                    direction = input.Position.x < camera.WorldToScreenPoint(knob.position).x ? -1 : 1;
+                    return true;
+                }
+            }
+
+            if (turning != Part.None)
+            {
+                if (input.Held)
+                {
+                    travel += input.Delta.x - input.Delta.y*.35f;
+                    float detent = 21f * InteractionManager.UIScale;
+                    if (Mathf.Abs(travel) >= detent)
+                    {
+                        int sign = travel > 0 ? 1 : -1;
+                        Turn(turning,sign);
+                        travel -= sign*detent;
+                        moved = true;
+                    }
+                }
+                if (input.Up || !input.Held)
+                {
+                    if (!moved && input.Up) Turn(turning,direction);
+                    turning = Part.None;
+                }
+                return true;
+            }
+
+            if ((focus == Part.TVTuner || focus == Part.TVVolume) && input.Scroll != 0)
+                Turn(focus,input.Scroll > 0 ? 1 : -1);
+            return IsControl(focus);
+        }
+
+        public void Animate(float dt)
+        {
+            float count = Mathf.Max(1,receiver.channels.Length-1);
+            float tuner = 120f - 240f*receiver.Index/count;
+            float volume = 135f - 270f*receiver.Volume;
+            float k = 1-Mathf.Exp(-16*dt);
+            channelKnob.localRotation = Quaternion.Slerp(channelKnob.localRotation,Quaternion.Euler(0,0,tuner),k);
+            volumeKnob.localRotation = Quaternion.Slerp(volumeKnob.localRotation,Quaternion.Euler(0,0,volume),k);
+            depression = Mathf.Max(0,depression-dt);
+            powerButton.localPosition = switchRest + Vector3.forward *
+                (.013f*(receiver.Power ? 1 : 0) + .032f*Mathf.Sin(depression/.2f*Mathf.PI));
+            if (shake > 0)
+            {
+                shake = Mathf.Max(0,shake-dt);
+                float rattle = shake/.36f*Mathf.Sin((.36f-shake)*64f);
+                transform.localRotation = rest*Quaternion.Euler(rattle*1.6f,rattle*.7f,rattle*1.9f);
+            }
+            else transform.localRotation = rest;
+        }
+    }
+}

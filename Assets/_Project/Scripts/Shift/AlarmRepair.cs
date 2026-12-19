@@ -1,0 +1,166 @@
+using UnityEngine;
+
+namespace LastMinute
+{
+    public sealed class AlarmRepair : RepairKit
+    {
+        public Transform broken, scrap, square, hammer, marker, alarm, setting, seconds, testPin;
+        public float Error { get; private set; }
+        public float Tolerance => Mathf.Min(.32f,Profile.tolerance+Mathf.Max(0,Misses-1)*.025f);
+        public bool Beat => StepId == JobStep.Rhythm && Error <= Tolerance && beatIndex > lastHit;
+        int beatIndex, lastHit;
+        bool ringing;
+        Transform windingContact;
+        protected override float CarryHeight => 1.17f;
+        public override Part RequiredTool => StepId == JobStep.WindAlarm ? Part.Key : Part.None;
+        public override bool Locked => base.Locked || ringing;
+        public override void Suspend()
+        {
+            if (StepId == JobStep.Rhythm) RestartBeat();
+        }
+
+        void RestartBeat()
+        {
+            age = timer = 0;
+            beatIndex = lastHit = 0;
+            Error = float.PositiveInfinity;
+        }
+
+        public override void Present(float time, bool returning)
+        {
+            seconds.localRotation = Quaternion.Euler(0,Mathf.Floor(time)*6,0);
+            if (!returning) broken.localRotation = Quaternion.Euler(0,144*time,0);
+        }
+
+        public override bool Accepts(Part id) => StepId switch
+        {
+            JobStep.TurnOver or JobStep.FaceUp => id == Part.Workpiece,
+            JobStep.RemoveFault => id == Part.Fault,
+            JobStep.TakeSpare => id == Part.Insert,
+            JobStep.Install => id == Part.Seat,
+            JobStep.WindAlarm => id == Part.Insert && !ringing,
+            JobStep.Rhythm => id == Part.Test,
+            JobStep.SetAlarm => id == Part.Crown,
+            _ => false
+        };
+
+        protected override bool Guide(Part id) => StepId == JobStep.Rhythm ? id == Part.Test : Accepts(id);
+        protected override float GuideLight(Part id)
+        {
+            if (StepId == JobStep.Rhythm && id == Part.Test)
+                return Beat ? 1.26f : .43f;
+            if (StepId == JobStep.WindAlarm && id == Part.Insert) return .93f;
+            return base.GuideLight(id);
+        }
+
+        protected override void Click(Part id)
+        {
+            switch (StepId)
+            {
+                case JobStep.TurnOver:
+                    Flip(true);
+                    Enter(JobStep.RemoveFault);
+                    break;
+                case JobStep.RemoveFault:
+                    order.Diagnose();
+                    hand.ReturnAll();
+                    Move(broken,scrap,.53f,1,.76f);
+                    Enter(JobStep.Fetch);
+                    break;
+                case JobStep.TakeSpare: Take(insert,JobStep.Install); break;
+                case JobStep.Install:
+                    Move(insert,square,.49f,arc:.72f);
+                    Enter(JobStep.WindAlarm);
+                    break;
+                case JobStep.WindAlarm:
+                    Equip(Part.Key);
+                    if (!windingContact)
+                    {
+                        windingContact = new GameObject("Winding contact").transform;
+                        windingContact.SetParent(square,false);
+                        windingContact.localPosition = Vector3.up*.103f;
+                    }
+                    Lock = windingContact;
+                    timer = 0;
+                    ringing = true;
+                    audioBank.Play(VisitSound.Ratchet);
+                    break;
+                case JobStep.Rhythm:
+                    if (!Beat)
+                    {
+                        Misses++;
+                        audioBank.Play(VisitSound.Reject,.53f);
+                        return;
+                    }
+                    lastHit = beatIndex;
+                    Hits++;
+                    timer = 0;
+                    audioBank.Play(VisitSound.Chime,.76f);
+                    if (Hits == Profile.presses) Enter(JobStep.FaceUp);
+                    break;
+                case JobStep.FaceUp:
+                    Flip(false);
+                    Enter(JobStep.SetAlarm);
+                    break;
+                case JobStep.SetAlarm:
+                    Finish();
+                    break;
+            }
+        }
+
+        protected override void Animate(float dt)
+        {
+            seconds.localRotation = Quaternion.Euler(0,Mathf.Floor(order.ServiceTime)*6,0);
+            if (StepId == JobStep.RemoveFault)
+                broken.localRotation = Quaternion.Euler(0,78*age+33*Mathf.Sin(5*age),0);
+            if (StepId == JobStep.WindAlarm && ringing)
+            {
+                Equip(Part.Key);
+                Lock = windingContact;
+                float t = Mathf.SmoothStep(0,1,timer/.85f);
+                insert.localRotation = Quaternion.Euler(0,720*t,0);
+                hand.Roll = 720*t;
+                if (Mathf.FloorToInt(timer*12) != Mathf.FloorToInt((timer-dt)*12))
+                    audioBank.At(VisitSound.RatchetAlt,insert.position,.7f,.76f+.55f*t);
+                if (t >= 1)
+                {
+                    ringing = false;
+                    hand.ReturnAll();
+                    Enter(JobStep.Rhythm);
+                    RestartBeat();
+                }
+            }
+            if (StepId == JobStep.Rhythm)
+            {
+                float cycles = age/Profile.period;
+                beatIndex = Mathf.FloorToInt(cycles+.5f);
+                if (Mathf.FloorToInt(cycles) != Mathf.FloorToInt((age-dt)/Profile.period))
+                    audioBank.At(VisitSound.Tick,hammer.position,.92f,.86f);
+                Error = Mathf.Abs(cycles-beatIndex)*Profile.period;
+                float bounce = lastHit > 0 ? Mathf.Exp(-10*timer)*Mathf.Sin(31*timer) : 0;
+                hammer.localRotation = Quaternion.Euler(0,Mathf.Cos(cycles*2*Mathf.PI)*33+13*bounce,0);
+                marker.localScale = Vector3.Lerp(marker.localScale,Vector3.one*(Beat ? 1.38f : 1),
+                    1-Mathf.Exp(-18*dt));
+                testPin.localPosition = Vector3.up*(.051f*Hits);
+            }
+            if (StepId == JobStep.Prove)
+            {
+                float t = Mathf.SmoothStep(0,1,age/.84f);
+                alarm.localRotation = Quaternion.Euler(0,136+64*t,0);
+                setting.localRotation = Quaternion.Euler(360*t,0,90);
+                if (age >= .85f && age-dt < .85f)
+                {
+                    audioBank.Play(VisitSound.Chime,.76f);
+                    timer = 0;
+                }
+                if (age >= .85f)
+                {
+                    float ring = Mathf.Clamp01((2.1f-age)*4);
+                    body.localRotation = Quaternion.Euler(0,0,1.3f*ring*Mathf.Sin(age*82));
+                    hammer.localRotation = Quaternion.Euler(0,31*ring*Mathf.Sin(age*48),0);
+                }
+                if (age >= 2.58f) Enter(JobStep.Ready);
+            }
+        }
+    }
+}
