@@ -7,20 +7,22 @@ namespace LastMinute
     {
         public readonly Vector2 Position, Delta;
         public readonly float Scroll;
-        public readonly bool Down, Held, Up, RightDown, RightHeld, RightUp, Escape, Activate;
+        public readonly bool Down, Held, Up, RightDown, RightHeld, RightUp, Escape, Activate, CameraButton;
 
         public PointerFrame(Vector2 position, Vector2 delta, bool down = false, bool held = false, bool up = false,
             bool rightDown = false, bool rightHeld = false, bool rightUp = false, float scroll = 0,
-            bool escape = false, bool activate = false)
+            bool escape = false, bool activate = false, bool cameraButton = false)
         {
             Position = position;
             Delta = delta;
             Down = down;
             Held = held;
             Up = up;
-            RightDown = rightDown;
+            // A camera button press sends a complete Back tap in a single frame.
+            CameraButton = cameraButton;
+            RightDown = rightDown || cameraButton;
             RightHeld = rightHeld;
-            RightUp = rightUp;
+            RightUp = rightUp || cameraButton;
             Escape = escape;
             Activate = activate;
             Scroll = scroll;

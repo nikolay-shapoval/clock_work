@@ -29,6 +29,8 @@ namespace LastMinute
         public bool Waiting => Stage == VisitStage.Knocking;
         public bool Serving => Stage >= VisitStage.Opening && !Finished;
         public bool Choosing => Stage == VisitStage.Select;
+        public bool ConfirmingPayment => Pickup && (Stage == VisitStage.Place || Stage == VisitStage.Payment)
+            && Chosen == Order.Slot && !Order.Paid;
         public bool Listening => Stage == VisitStage.Thanks && Order != null &&
             Order.Client != Client.Gia && age >= VisitorController.ReturnTravel;
         public int ListeningTicks { get; private set; }
@@ -49,7 +51,7 @@ namespace LastMinute
         InteractionManager scene;
         HintUI hints;
         float age, repeated, attention;
-        bool started, spoke, angryReply, shutting, walletShown;
+        bool started, spoke, angryReply, shutting, walletShown, watchTapped;
         Vector3 dialScale, handoffPosition, handoffScale;
         Quaternion handoffRotation;
         Line last;
@@ -94,7 +96,7 @@ namespace LastMinute
             actor = Order.Pocket ? visitor : Profile.portrait;
             payment.offer = actor.pay.grip;
             Chosen = -1;
-            spoke = angryReply = shutting = walletShown = false;
+            spoke = angryReply = shutting = walletShown = watchTapped = false;
             last = default;
             attention = 0;
             payment.Clear();
@@ -201,10 +203,14 @@ namespace LastMinute
                     break;
                 case VisitStage.Place:
                     sound.At(VisitSound.Pick,storage.Model(Order).position,.84f);
-                    ClearOffer();
-                    repair.cameraRig.To(ViewMode.Counter);
+                    // Keep the selected watch under the pointer for the second
+                    // tap while the visitor exchanges the claim stub for cash.
+                    if (Order.Paid) ClearOffer();
+                    repair.cameraRig.To(Order.Paid ? ViewMode.Counter : ViewMode.Boxes);
                     break;
                 case VisitStage.Thanks:
+                    ClearOffer();
+                    repair.cameraRig.To(ViewMode.Counter);
                     var item = storage.Model(Order);
                     handoffPosition = item.position;
                     handoffRotation = item.rotation;
@@ -266,7 +272,9 @@ namespace LastMinute
             if (input.Down && Focus == Part.Customer && actor.gameObject.activeSelf)
                 Speak(last,3.4f);
             float light = .23f+.13f*Mathf.Cos(age*4.8f);
-            scene[Part.Offer].feedback.Prompt = Stage == VisitStage.Offer ? light : Choosing ? .72f+.2f*Mathf.Cos(age*4.8f) : 0;
+            if (ConfirmingPayment && input.Down && Focus == Part.Offer) watchTapped = true;
+            scene[Part.Offer].feedback.Prompt = Stage == VisitStage.Offer ? light :
+                Choosing || ConfirmingPayment && !watchTapped ? .72f+.2f*Mathf.Cos(age*4.8f) : 0;
             scene[Part.Banknotes].feedback.Prompt = Stage == VisitStage.Payment ? light : 0;
             switch (Stage)
             {
@@ -277,7 +285,8 @@ namespace LastMinute
                     Approach();
                     break;
                 case VisitStage.Payment:
-                    payment.Step(input.Down && Focus == Part.Banknotes);
+                    // A fast double tap should still let the hand present the bills.
+                    payment.Step(input.Down && Focus == Part.Banknotes || watchTapped && age >= .69f);
                     if (payment.Accepted && day.Pay(Order))
                     {
                         sound.At(VisitSound.Money,payment.money.transform.position);

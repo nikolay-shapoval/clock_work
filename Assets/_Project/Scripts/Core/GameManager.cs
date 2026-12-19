@@ -134,8 +134,13 @@ namespace LastMinute
             }
             if (input.Escape)
             {
-                if (State == Session.Paused) Resume();
-                else if (State == Session.Playing || State == Session.Arrival) Pause();
+                if (ui.ShowingCredits) ui.closeCredits.onClick.Invoke();
+                else if (State == Session.Paused) Resume();
+                else if (State == Session.Playing || State == Session.Arrival)
+                {
+                    Pause();
+                    opening.sound.Menu(VisitSound.Dial,.86f,.86f);
+                }
                 return;
             }
             switch (State)
@@ -199,6 +204,7 @@ namespace LastMinute
             if (State != Session.Paused) return;
             PlayerPrefs.Save();
             Change(previous);
+            opening.sound.Menu(VisitSound.Dial,.86f,1.08f);
         }
 
         public void Restart() => Reload(false);

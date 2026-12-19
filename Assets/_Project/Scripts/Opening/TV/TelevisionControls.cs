@@ -9,6 +9,7 @@ namespace LastMinute
         public Transform channelKnob, volumeKnob, powerButton;
         Quaternion rest;
         Vector3 switchRest;
+        const float ImpactDuration = .5f;
         float depression, shake, travel;
         Part turning;
         bool moved;
@@ -43,7 +44,7 @@ namespace LastMinute
                 }
                 if (focus == Part.TVCabinet)
                 {
-                    shake = .36f;
+                    shake = ImpactDuration;
                     receiver.Strike();
                     return true;
                 }
@@ -99,8 +100,12 @@ namespace LastMinute
             if (shake > 0)
             {
                 shake = Mathf.Max(0,shake-dt);
-                float rattle = shake/.36f*Mathf.Sin((.36f-shake)*64f);
-                transform.localRotation = rest*Quaternion.Euler(rattle*1.6f,rattle*.7f,rattle*1.9f);
+                // One heavy rock, then a smaller, faster vibration of the case.
+                float t = ImpactDuration-shake;
+                float decay = Mathf.Exp(-6.3f*t)*Mathf.Clamp01(shake/.12f);
+                float rock = decay*Mathf.Sin(t*39);
+                float rattle = decay*Mathf.Sin(t*81);
+                transform.localRotation = rest*Quaternion.Euler(rock*3.4f,rock*2.7f,rattle*1.4f+rock*2.3f);
             }
             else transform.localRotation = rest;
         }

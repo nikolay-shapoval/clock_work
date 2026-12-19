@@ -1,24 +1,23 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace LastMinute
 {
-    // Bounded mesh of short scratches on the exposed wood, kept for the session.
+    // One dynamic mesh for the whole shift. Each cut has a dark groove and
+    // a narrow lip of lighter wood. Reuse the oldest segments when full.
     public sealed class DeskScratchController : MonoBehaviour
     {
         public Material finish;
         public Transform Tip { get; private set; }
         public bool Active { get; private set; }
-        public int Marks => vertices.Count/4;
-        readonly List<Vector3> vertices = new List<Vector3>();
-        readonly List<int> indices = new List<int>();
+        public int Marks { get; private set; }
+        const int Capacity = 1024;
+        readonly Vector3[] vertices = new Vector3[Capacity*6];
         Mesh marks;
         AudioManager sound;
         Vector3 last;
-        float scrapeTimer;
-        bool stroke;
-        const int MaxSegments = 640;
+        float speed;
+        int next;
 
         public void Initialize(AudioManager bank)
         {
@@ -26,80 +25,114 @@ namespace LastMinute
             var obj = new GameObject("Fresh scratches");
             obj.transform.SetParent(transform,false);
             var renderer = obj.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = finish;
+            renderer.sharedMaterials = new[] {finish,finish};
             renderer.shadowCastingMode = ShadowCastingMode.Off;
+            var tint = new MaterialPropertyBlock();
+            tint.SetColor("_BaseColor",new Color(.285f,.154f,.077f));
+            renderer.SetPropertyBlock(tint,0);
+            tint.SetColor("_BaseColor",new Color(.92f,.692f,.412f));
+            renderer.SetPropertyBlock(tint,1);
+
             marks = new Mesh {name="Scratch marks"};
             marks.MarkDynamic();
+            marks.vertices = vertices;
+            var normals = new Vector3[vertices.Length];
+            for (int i=0;i<normals.Length;i++) normals[i] = Vector3.up;
+            marks.normals = normals;
+            marks.subMeshCount = 2;
+            var indices = new int[vertices.Length];
+            for (int side=0;side<2;side++)
+            {
+                for (int i=0;i<indices.Length;i+=6)
+                {
+                    int start = i+side;
+                    indices[i] = start;
+                    indices[i+1] = start+3;
+                    indices[i+2] = start+4;
+                    indices[i+3] = start;
+                    indices[i+4] = start+4;
+                    indices[i+5] = start+1;
+                }
+                marks.SetTriangles(indices,side,false);
+            }
+            marks.bounds = new Bounds(Vector3.zero,new Vector3(21,.15f,12));
             obj.AddComponent<MeshFilter>().sharedMesh = marks;
             Tip = new GameObject("Scraping tip").transform;
             Tip.SetParent(transform,false);
         }
 
-        bool ExposedWood(Vector3 point)
+        static bool ExposedWood(Vector3 point)
         {
             float x = Mathf.Abs(point.x), z = point.z;
             return x < 10.1f && z > -5.3f && z < 4.9f &&
                 (z < -2.05f || (x > 6.7f && z < 1.1f) ||
-                 (x > 3.3f && z < -1.6f && z > -2.05f));
+                 (x > 3.3f && z < -1.6f && z >= -2.05f));
         }
 
         public bool Scrape(PointerFrame input, InteractionManager scene, ToolController hand, Part focus,float dt)
         {
-            Active = false;
-            scrapeTimer = Mathf.Max(0,scrapeTimer-dt);
             if (hand.Tool != Part.Driver || hand.Payload != Part.None || !input.Held ||
                 input.RightDown || focus != Part.None)
             {
-                stroke = false;
+                Stop();
                 return false;
             }
             Vector3 point = scene.OnPlane(input.Position,.006f);
             if (!ExposedWood(point))
             {
-                stroke = false;
+                Stop();
                 return false;
             }
-            Active = true;
             Tip.position = point;
-            if (stroke)
+            if (!Active)
             {
-                Vector3 delta = point-last;
-                float length = delta.magnitude;
-                if (length > .012f && length < .75f && ExposedWood((last+point)*.5f))
-                {
-                    AddSegment(last,point);
-                    if (scrapeTimer <= 0)
-                    {
-                        sound.Play(VisitSound.Scrape,.37f);
-                        scrapeTimer = .18f;
-                    }
-                }
+                Active = true;
+                last = point;
+                return true;
             }
-            last = point;
-            stroke = true;
+
+            float length = Vector3.Distance(last,point);
+            float motion = 0;
+            // Do not engrave camera drift, pointer warps or a line across the mat.
+            if (input.Delta.sqrMagnitude < .0001f || length > 2.4f || !ExposedWood((last+point)*.5f))
+                last = point;
+            else if (length >= .004f)
+            {
+                motion = length/Mathf.Max(.001f,dt);
+                float width = Mathf.Lerp(.008f,.014f,Mathf.Clamp01(motion/6));
+                Cut(last,point,width);
+                last = point;
+            }
+            speed = Mathf.Lerp(speed,Mathf.Min(motion,10),1-Mathf.Exp(-dt*38));
+            if (speed < .055f) speed = 0;
+            sound.ScrapeWood(speed,dt);
             return true;
         }
 
         public void Stop()
         {
-            Active = stroke = false;
+            if (!Active) return;
+            Active = false;
+            speed = 0;
+            sound.ScrapeWood(0,0);
         }
 
-        void AddSegment(Vector3 a,Vector3 b)
+        void Cut(Vector3 a,Vector3 b,float width)
         {
-            if (vertices.Count >= MaxSegments*4) return;
-            Vector3 edge = Vector3.Cross(Vector3.up,(b-a).normalized)*.007f;
-            int i = vertices.Count;
-            vertices.Add(transform.InverseTransformPoint(a-edge));
-            vertices.Add(transform.InverseTransformPoint(a+edge));
-            vertices.Add(transform.InverseTransformPoint(b-edge));
-            vertices.Add(transform.InverseTransformPoint(b+edge));
-            indices.Add(i);indices.Add(i+2);indices.Add(i+3);
-            indices.Add(i);indices.Add(i+3);indices.Add(i+1);
-            marks.SetVertices(vertices);
-            marks.SetTriangles(indices,0);
-            marks.RecalculateNormals();
-            marks.RecalculateBounds();
+            Vector3 direction = (b-a).normalized;
+            Vector3 edge = Vector3.Cross(Vector3.up,direction)*width;
+            a -= direction*.003f;
+            b += direction*.003f;
+            int i = next*6;
+            vertices[i] = transform.InverseTransformPoint(a-edge);
+            vertices[i+1] = transform.InverseTransformPoint(a+edge*.28f);
+            vertices[i+2] = transform.InverseTransformPoint(a+edge);
+            vertices[i+3] = transform.InverseTransformPoint(b-edge);
+            vertices[i+4] = transform.InverseTransformPoint(b+edge*.28f);
+            vertices[i+5] = transform.InverseTransformPoint(b+edge);
+            next = (next+1)%Capacity;
+            Marks = Mathf.Min(Marks+1,Capacity);
+            marks.SetVertices(vertices,0,vertices.Length,MeshUpdateFlags.DontRecalculateBounds);
         }
 
         void OnDestroy() { if (marks) Destroy(marks); }

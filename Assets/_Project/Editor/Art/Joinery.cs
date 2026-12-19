@@ -59,8 +59,14 @@ namespace LastMinute.EditorBuild
         internal void BuildLampBody(Transform lamp)
         {
             var body = Group(lamp,"Steel");
-            Rod(body,"Lamp cord","Silk",.03f,P(.17f,.04f,.36f),P(.59f,.04f,.69f),P(1.06f,.04f,.78f),
-                P(1.47f,.04f,.687f),P(1.83f,.04f,.451f),P(2.22f,.04f,.421f),P(2.95f,.04f,.859f));
+            // Leave a loose bend between the tool tin and the oil bottle.
+            Vector3 plug = PowerPlug(-1) - lamp.localPosition;
+            Rod(body,"Lamp cord","Silk",.03f,P(.17f,.024f,.36f),P(.59f,.024f,.69f),
+                P(.84f,.024f,.76f),P(1.07f,.024f,.76f),P(1.32f,.024f,.68f),
+                P(1.72f,.024f,.46f),P(1.94f,.024f,.405f),P(2.16f,.024f,.42f),
+                P(2.38f,.024f,.49f),P(2.65f,.024f,.74f),P(2.83f,.024f,.98f),
+                P(2.99f,.024f,1.2f),P(3.11f,.033f,1.44f),P(3.26f,.105f,1.72f),
+                P(3.48f,.271f,2.01f),P(3.68f,.54f,2.29f),plug-Vector3.up*.51f,plug);
             Disk(body,"Foot","Silk",P(0,.045f,0),.656f,.09f,.02f);
             Spun(body,"Enamel foot","Lamp enamel",Vector3.zero,new[]{
                 0,.079f,.665f,.079f,.654f,.146f,.613f,.186f,.509f,.209f,.351f,.216f,0,.217f});

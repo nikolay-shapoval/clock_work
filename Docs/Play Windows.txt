@@ -23,8 +23,8 @@ Start / Options открывает паузу. В меню используйт�
 Инструменты подсвечиваются жёлтым. При запросе запчасти камера покажет шкафчик. Щёлкните по жёлтому ящику, затем по детали в выделенном гнезде. Запчасть появится в лотке.
 Удержание левой кнопки крутит винты и ключ на карманных часах и помогает совместить метки при установке деталей.
 Щелчок по краю коврика возвращает деталь, затем инструмент, затем общий вид мастерской. Работает и правая кнопка. Во время стука ПКМ, Q или B сразу возвращает к окошку.
-При выдаче щёлкните по подсвеченным часам в их коробочке и заберите оплату.
-Язык RU или EN можно выбрать вверху справа. Esc открывает паузу с настройками и перезапуском.
+Для выдачи щёлкните по подсвеченным часам в коробочке. Чтобы забрать оплату, нажмите на них ещё раз или на купюры.
+Язык RU или EN можно выбрать вверху справа. Esc открывает паузу с настройками, перезапуском и разделом «Об игре».
 Чтобы выйти из игры, закройте окно или нажмите Alt+F4.
 
 Extract the whole archive, then open Clock Work.exe.
@@ -49,6 +49,6 @@ Choose an order by its notebook row or numbered box. Parts stay with their own w
 Click the yellow drawer, then the highlighted recess. Take the spare from the tray.
 On the pocket watch, hold the left button to turn the screws and key or align a component over its seat.
 Click the edge of the mat to put back a part, return a tool or look up, one action per click. Right-click also works.
-For collection, click the highlighted watch in its box. Click the money to take it.
-Select RU or EN at the top right. Press Esc to pause, adjust settings or restart.
+For collection, click the highlighted watch in its box. Click the same watch again or click the bills to take payment.
+Select RU or EN at the top right. Press Esc for settings, restart and About.
 Close the window or press Alt+F4 to quit.

@@ -124,13 +124,14 @@ namespace LastMinute.EditorBuild
                 Supply(Drawer.Keys);
                 Tap(Part.Insert,.14f);
                 Tap(Part.Seat);
-                Check(kit.StepId == JobStep.WindAlarm && Scene[Part.Insert].feedback.Prompt > 1 &&
-                    kit.square.Find("Target glow").gameObject.activeSelf,"Alarm winding target is unclear");
+                var glow = kit.body.Find("Target glow").gameObject;
+                Check(kit.StepId == JobStep.WindAlarm && Scene[Part.Insert].feedback.Prompt < .65f &&
+                    !glow.activeSelf && !kit.square.Find("Target glow"),"Alarm key has an excessive highlight");
                 Shot("Alarm-WindPrompt");
                 Tap(Part.Key,.24f);
                 Check(Hand.Tool == Part.Key,"Alarm winding tool");
                 Tap(Part.Insert,1.07f);
-                Check(!kit.square.Find("Target glow").gameObject.activeSelf,"Winding prompt survived winding");
+                Check(!glow.activeSelf,"Side wheel highlighted during the striker test");
                 Check(!kit.marker || !kit.marker.gameObject.activeSelf,"Wrong alarm target is still shown");
                 Check(Scene[Part.Test].focus.IsChildOf(kit.hammer),"Test target is not the striker");
                 Shot("Alarm-Striker");
@@ -153,9 +154,17 @@ namespace LastMinute.EditorBuild
                 var strikerPose = kit.hammer.localRotation;
                 Rest(.36f);
                 Check(Quaternion.Angle(strikerPose,kit.hammer.localRotation)>2 &&
-                    Scene[Part.Workpiece].feedback.Prompt > .35f,"Repaired alarm became motionless without a next action");
+                    Scene[Part.Workpiece].feedback.Prompt > .1f,"Repaired alarm became motionless without a next action");
                 Tap(Part.Workpiece,1.03f);
+                Step(Vector2.zero);
+                Rest(.18f);
+                Check(kit.StepId == JobStep.SetAlarm && glow.activeSelf &&
+                    Scene[Part.Crown].feedback.Prompt > .85f && Scene[Part.Workpiece].feedback.Prompt == 0 &&
+                    Scene[Part.Insert].feedback.Prompt == 0 && Scene[Part.Test].feedback.Prompt == 0,
+                    "Only the side wheel should glow after turning the alarm face up");
+                Shot("Alarm-Crown");
                 Tap(Part.Crown,1.21f);
+                Check(!glow.activeSelf && Scene[Part.Crown].feedback.Prompt == 0,"Setting cue survived the turn");
                 Shot("SixForty");
                 Check(Math.Abs(Mathf.DeltaAngle(kit.alarm.localEulerAngles.y,200))<.1f,"Alarm time");
                 Rest(2.7f);

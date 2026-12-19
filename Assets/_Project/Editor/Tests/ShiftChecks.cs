@@ -51,6 +51,16 @@ namespace LastMinute.EditorBuild
                 yield return null;
             }
             var replay = new MousePath(manager);
+            if (Flag("-deskFeedback"))
+            {
+                replay.DeskFeedback();
+                yield break;
+            }
+            if (Flag("-collectionPayment"))
+            {
+                replay.CollectionPayment();
+                yield break;
+            }
             if (Flag("-tvQuality"))
             {
                 var test = replay.TVQuality();
@@ -152,16 +162,14 @@ namespace LastMinute.EditorBuild
                 yield return null;
                 replay.CheckNextVisitor();
                 replay.Escape();
-                manager.ui.back.onClick.Invoke();
-                var reload = AwaitReload(manager,Session.Title);
-                while(reload.MoveNext()) yield return reload.Current;
-                manager = Object.FindAnyObjectByType<GameManager>();
-                manager.ui.begin.onClick.Invoke();
-                manager.Pause();
+                manager.ui.about.onClick.Invoke();
+                Check(manager.State == Session.Paused && manager.ui.ShowingCredits,"About did not keep the shift paused");
+                replay.Escape();
+                Check(manager.State == Session.Paused && manager.ui.pause.gameObject.activeSelf,"About did not return to pause");
                 manager.ui.restart.onClick.Invoke();
-                reload = AwaitReload(manager,Session.Arrival);
+                var reload = AwaitReload(manager,Session.Arrival);
                 while(reload.MoveNext()) yield return reload.Current;
-                Debug.Log("[TLM] Title, new shift and pause restart verified.");
+                Debug.Log("[TLM] About, return to pause and restart verified.");
                 yield break;
             }
             yield return null;
@@ -180,6 +188,81 @@ namespace LastMinute.EditorBuild
             OpeningSequenceController Intro => manager.opening;
             WorkbenchCameraController Rig => Sequence.cameraRig;
             void Shot(string name) => WorkshopCapture.Frame(manager,"Shift-"+name);
+
+            public void DeskFeedback()
+            {
+                Rest(1.2f);
+                Shot("Wiring");
+                Escape();
+                var ui = manager.ui;
+                Check(manager.State == Session.Paused && AudioListener.pause,"Pause did not silence the workshop");
+                Check(ui.about.GetComponentInChildren<TMPro.TMP_Text>().text == "Об игре","Pause still offers the title");
+                ui.about.onClick.Invoke();
+                Check(manager.State == Session.Paused && ui.ShowingCredits && !ui.pause.gameObject.activeSelf &&
+                    ui.ContactLinks.Length == 3 && !ui.results.activeInHierarchy,"About lost pause or exposed results");
+                Shot("PausedAbout");
+                Escape();
+                Check(manager.State == Session.Paused && ui.pause.gameObject.activeSelf && !ui.ShowingCredits,
+                    "Escape from About did not restore pause");
+                ui.resume.onClick.Invoke();
+                Check(!AudioListener.pause && manager.State == Session.Arrival,"About lost the current visit");
+                var tv = Intro.television.controls.transform;
+                var rest = tv.localRotation;
+                Tap(Part.TVCabinet,.01f);
+                Check(Quaternion.Angle(rest,tv.localRotation)>1,"Cabinet did not react");
+                Rest(.6f);
+                Check(Quaternion.Angle(rest,tv.localRotation)<.1f,"Cabinet drifted after impact");
+                Tap(Part.Coffee,.79f);
+                Shot("CupInterior");
+                Rest(1);
+                Rig.To(ViewMode.Bench);
+                Rest(.9f);
+                Tap(Part.Driver,.2f);
+                var scratches = Sequence.Scratches;
+                Vector2 Wood(float x) => Scene.Project(new Vector3(x,.006f,-2.36f));
+                Step(Wood(-1),true,true);
+                for (int i=1;i<=45;i++) Step(Wood(-1+i*.047f),held:true);
+                Check(scratches.Active && scratches.Marks>36 && Vector3.Distance(
+                    Scene[Part.Driver].transform.position,scratches.Tip.position)<.01f,"Tip is not following wood");
+                Shot("ScratchedWood");
+                int count = scratches.Marks;
+                for (int i=0;i<15;i++) Step(last,held:true);
+                Check(count==scratches.Marks,"Stationary driver kept scraping");
+                Step(last,up:true);
+                Check(!scratches.Active,"The scratch did not stop");
+                Step(Scene.Project(Vector3.zero),true,true);
+                Check(!scratches.Active,"Cut into the mat");
+                Debug.Log("[TLM] Paused About, TV impact, coffee, scratch contact, release and mat protection passed.");
+            }
+
+            public void CollectionPayment()
+            {
+                TakeNew(Client.Nina);
+                var job = Current;
+                job.Complete();
+                Shift.Storage.SwitchTo(null);
+                Rest(1.6f);
+                Intro.Call(new ShiftSchedule.Visit(job,true,Shift.Day.Clock));
+                Window(job.Client,true);
+                WaitFor(VisitStage.Select,4);
+                Rest(1.1f);
+                var at = At(Part.Offer);
+                Click(at);
+                if (!Flag("-rapidTap"))
+                {
+                    WaitFor(VisitStage.Payment,2);
+                    Rest(.95f);
+                    Check(Intro.ConfirmingPayment && !job.Paid && (at-At(Part.Offer)).magnitude<5,
+                        "Selection moved or accepted money on the first click");
+                    Shot("WatchPayment");
+                }
+                Click(Flag("-cash") ? At(Part.Banknotes) : at);
+                WaitFor(VisitStage.Thanks,2);
+                Click(last);
+                Check(job.Paid && job.Delivered && Shift.Day.Revenue==job.Profile.price &&
+                    Shift.Day.Served==1,"Collection did not settle exactly once");
+                Debug.Log("[TLM] Collection payment passed. Cash "+Flag("-cash")+", rapid "+Flag("-rapidTap"));
+            }
 
             void Tap(Part target, float settle = .52f)
             {
@@ -453,7 +536,9 @@ namespace LastMinute.EditorBuild
                         Shot("Paid"+record.Number);
                         Check(Vector3.Distance(Intro.payment.money.transform.position,record.Profile.portrait.pay.grip.position)<.06f,
                             "Money not at the current customer’s hand");
-                        Tap(Part.Banknotes,.01f);
+                        Check(Intro.ConfirmingPayment && Scene[Part.Offer].feedback.Prompt > .35f,
+                            "Selected watch did not stay available for payment");
+                        Tap(record.Slot%2==0 ? Part.Offer : Part.Banknotes,.01f);
                         Click(last);
                     }
                     WaitFor(VisitStage.Thanks,2);

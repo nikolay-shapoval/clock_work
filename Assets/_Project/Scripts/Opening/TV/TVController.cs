@@ -117,10 +117,10 @@ namespace LastMinute
 
         public void Strike()
         {
-            sound.Play(VisitSound.TvTap,.85f);
+            sound.Play(VisitSound.TvTap,.96f);
             if (!Power) return;
             strikeSteps = (strikeSteps+1)%ReceptionLevels;
-            impactNoise = .25f;
+            impactNoise = .38f;
         }
 
         void SwitchPower()
@@ -334,7 +334,7 @@ namespace LastMinute
             glass.SetFloat(PowerId, Power ? 1 : 0);
             glass.SetFloat(Collapse,collapse/.33f);
             glass.SetFloat(ReceptionId, quality);
-            glass.SetFloat(Tuning, Mathf.Max(1-fade,impactNoise*3.6f));
+            glass.SetFloat(Tuning, Mathf.Clamp01(Mathf.Max(1-fade,impactNoise*3.6f)));
             glass.SetFloat(VolumeIndicator,volumeTime > 0 ? Volume : -1);
             glass.SetVector(Controls,new Vector4(picture.staticNoise,picture.scanlines,picture.curvature,picture.colourBleed));
             glass.SetVector(Glitches,new Vector4(picture.tearing,picture.roll,picture.flicker,picture.dropouts));

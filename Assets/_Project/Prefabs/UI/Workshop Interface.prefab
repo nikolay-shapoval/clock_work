@@ -866,7 +866,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Return to title
+  m_text: About
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 08100955ec56bda4c9152619e815c521, type: 2}
   m_sharedMaterial: {fileID: 4701997813699869833, guid: 08100955ec56bda4c9152619e815c521, type: 2}
@@ -951,7 +951,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
   label: {fileID: 4817166282113349800}
-  english: Return to title
+  english: About
   originalSize: 27
   limit: 253
 --- !u!1 &1281098758339704791
@@ -1957,7 +1957,7 @@ GameObject:
   - component: {fileID: 572680774457294842}
   - component: {fileID: 209140538555707482}
   m_Layer: 0
-  m_Name: Return to title
+  m_Name: About
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3966,7 +3966,7 @@ MonoBehaviour:
   hints: {fileID: 2142791945943894289}
   resume: {fileID: 5082028314246331046}
   restart: {fileID: 301554521385419205}
-  back: {fileID: 209140538555707482}
+  about: {fileID: 209140538555707482}
   playAgain: {fileID: 5529323945699695806}
   begin: {fileID: 5889995652232401992}
   credits: {fileID: 2349144647648453694}

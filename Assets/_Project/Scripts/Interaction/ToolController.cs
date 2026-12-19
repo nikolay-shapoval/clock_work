@@ -83,7 +83,7 @@ namespace LastMinute
             else yaw += degrees;
         }
 
-        public void Step(Vector2 screen, Transform locked, SnapPoint preview, float dt)
+        public void Step(Vector2 screen, Transform locked, SnapPoint preview, float dt, bool surfaceContact = false)
         {
             float grip = Payload != Part.None ? 1f : 0f;
             pressure = Mathf.MoveTowards(pressure, grip, dt * 9);
@@ -112,6 +112,8 @@ namespace LastMinute
             Quaternion rotation = Quaternion.AngleAxis(yaw, Vector3.up) *
                                   Quaternion.Euler(tool.gripEuler) * Quaternion.AngleAxis(Roll, Vector3.forward);
             tool.Follow(tip, rotation, dt);
+            // A dragged tip has to meet the end of the freshly cut groove.
+            if (surfaceContact) tool.transform.position = tip;
         }
 
         public void Deposit(Transform seat, bool drop = false)

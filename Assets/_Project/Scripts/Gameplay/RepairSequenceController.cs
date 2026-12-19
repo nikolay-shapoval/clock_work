@@ -122,7 +122,7 @@ namespace LastMinute
 
             scene.Preview(preview);
             Transform lockPoint = Crystal.Moving ? Crystal.Lock : active != Part.None ? scene[active].focus : Scratches.Active ? Scratches.Tip : null;
-            hand.Step(input.Position, lockPoint, preview, dt);
+            hand.Step(input.Position, lockPoint, preview, dt, Scratches.Active);
             scene.Step(focus, dt);
             watch.Step(game, dt);
             watch.inspection.Step(dt);

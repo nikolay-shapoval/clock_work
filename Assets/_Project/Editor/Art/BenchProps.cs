@@ -66,7 +66,17 @@ namespace LastMinute.EditorBuild
             Spun(cup,"Coffee cup","Porcelain",P(0,.071f,0),new[]{
                 0,0,.269f,0,.286f,.026f,.286f,.077f,.339f,.128f,.394f,.264f,.439f,.642f,
                 .448f,.682f,.444f,.7f,.403f,.7f,.396f,.633f,.344f,.281f,.279f,.143f,0,.082f});
-            Wire(cup,"Handle","Porcelain",P(-.467f,.457f,0),.176f,.049f,40,P(90,0,0));
+            // End both feet inside the porcelain wall. A closed torus would
+            // leave its inner arc visible as the coffee level goes down.
+            var handle = new Vector3[33];
+            for (int i=0;i<handle.Length;i++)
+            {
+                float a = Mathf.PI*i/(handle.Length-1);
+                float height = .5f-.5f*Mathf.Cos(a);
+                handle[i] = P(-Mathf.Lerp(.349f,.404f,height)-.242f*Mathf.Sin(a),
+                    Mathf.Lerp(.292f,.594f,height),0);
+            }
+            Rod(cup,"Porcelain handle","Porcelain",.044f,handle);
             Wire(cup,"Lip","Ballpoint",P(0,.771f,0),.431f,.013f);
             Wire(cup,"Band","Ballpoint",P(0,.644f,0),.43f,.015f);
             Wire(cup,"Band","Ballpoint",P(0,.608f,0),.426f,.006f);

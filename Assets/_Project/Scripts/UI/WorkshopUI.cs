@@ -8,13 +8,17 @@ namespace LastMinute
     {
         public CanvasGroup veil, opening, pause, end, title;
         public GameObject hints;
-        public Button resume, restart, back, playAgain, begin, credits, closeCredits;
+        public Button resume, restart, about, playAgain, begin, credits, closeCredits;
         public Slider volume, sensitivity;
         public TextMeshProUGUI duration;
         public GameObject creditPanel, results;
         public Button[] ContactLinks { get; private set; }
         public LanguageSelector language;
         RectTransform sliderFocus;
+        AudioManager sound;
+        bool paused;
+        float nextTick;
+        public bool ShowingCredits => creditPanel.activeInHierarchy;
         string time;
         int served, revenue;
 
@@ -23,32 +27,74 @@ namespace LastMinute
 
         public void Initialize(GameManager game, float volumeValue, float sensitivityValue)
         {
+            sound = game.opening.sound;
+            CreateContactLinks();
+            foreach (var button in GetComponentsInChildren<Button>(true))
+            {
+                if (button != resume) button.onClick.AddListener(Click);
+                button.gameObject.AddComponent<MenuFocusSound>().ui = this;
+            }
             resume.onClick.AddListener(game.Resume);
             restart.onClick.AddListener(game.Restart);
             playAgain.onClick.AddListener(game.Restart);
-            back.onClick.AddListener(game.ReturnToTitle);
+            about.onClick.AddListener(() => ShowCredits(true));
             begin.onClick.AddListener(game.Begin);
             volume.SetValueWithoutNotify(volumeValue);
             sensitivity.SetValueWithoutNotify(sensitivityValue);
             volume.onValueChanged.AddListener(game.SetVolume);
             sensitivity.onValueChanged.AddListener(game.SetSensitivity);
+            volume.onValueChanged.AddListener(SettingTick);
+            sensitivity.onValueChanged.AddListener(SettingTick);
             credits.onClick.AddListener(() => ShowCredits(true));
             closeCredits.onClick.AddListener(() => ShowCredits(false));
-            CreateContactLinks();
-            ShowCredits(false);
             opening.alpha = end.alpha = 0;
+        }
+
+        void Click()
+        {
+            nextTick = Time.unscaledTime+.14f;
+            sound.Menu(VisitSound.Plastic,.72f);
+        }
+
+        public void FocusTick()
+        {
+            if (Time.unscaledTime < nextTick) return;
+            nextTick = Time.unscaledTime+.085f;
+            sound.Menu(VisitSound.Tick,.41f,1.08f);
+        }
+
+        void SettingTick(float value)
+        {
+            if (Time.unscaledTime < nextTick) return;
+            nextTick = Time.unscaledTime+.085f;
+            sound.Menu(VisitSound.Dial,.67f,Mathf.Lerp(.86f,1.18f,Mathf.Clamp01(value)));
         }
 
         void ShowCredits(bool show)
         {
+            FocusSetting(null);
+            if (paused)
+            {
+                pause.gameObject.SetActive(!show);
+                end.alpha = show ? 1 : 0;
+                end.gameObject.SetActive(show);
+            }
             results.SetActive(!show);
             creditPanel.SetActive(show);
-            if (show) closeCredits.Select();
+            (show ? closeCredits : paused ? about : credits).Select();
         }
 
         void CreateContactLinks()
         {
-            var font = creditPanel.transform.Find("Line two").GetComponent<TMP_Text>().font;
+            var line = creditPanel.transform.Find("Line two").GetComponent<TMP_Text>();
+            var font = line.font;
+            var summary = Instantiate(line,creditPanel.transform);
+            summary.name = "Workshop setting";
+            summary.rectTransform.anchoredPosition = new Vector2(0,170);
+            var caption = summary.GetComponent<TranslatedText>();
+            caption.english = "19 December 2003  ·  A shift in a watch repair shop";
+            caption.originalSize = 20;
+            creditPanel.transform.Find("Title").GetComponent<RectTransform>().anchoredPosition = new Vector2(0,224);
             ContactLinks = new[]
             {
                 Contact("linkedin.com/in/nickolay-shapoval-60a272b2/",
@@ -124,6 +170,9 @@ namespace LastMinute
         public void Display(Session mode)
         {
             FocusSetting(null);
+            paused = mode == Session.Paused;
+            creditPanel.SetActive(false);
+            results.SetActive(true);
             language.Show(mode == Session.Title || mode == Session.Paused || mode == Session.Finished);
             pause.gameObject.SetActive(mode == Session.Paused);
             end.gameObject.SetActive(mode == Session.Finished);

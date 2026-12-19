@@ -156,7 +156,7 @@ namespace LastMinute
             if (down && nav.BackAt(point))
             {
                 cameraPress = action;
-                return new PointerFrame(point,default,rightDown:true,rightUp:true,escape:pause);
+                return new PointerFrame(point,default,escape:pause,cameraButton:true);
             }
             return new PointerFrame(point,point-start,down,action,up,back,holdingBack,releaseBack,scroll,pause,hatch);
         }

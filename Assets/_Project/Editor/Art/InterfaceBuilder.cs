@@ -182,7 +182,7 @@ namespace LastMinute.EditorBuild
             menu.volume = Setting(pause,"VOLUME",36,0,1);
             menu.sensitivity = Setting(pause,"SENSITIVITY",-10,.45f,2);
             menu.restart = MenuButton(pause,"Restart",-110);
-            menu.back = MenuButton(pause,"Return to title",-177);
+            menu.about = MenuButton(pause,"About",-177);
 
             menu.end = Shade(root,"End","0E100FFF");
             var results = Stretch(menu.end.transform,"Restored");

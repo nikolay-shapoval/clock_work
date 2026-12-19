@@ -114,15 +114,20 @@ SwitchOn,Sonniss 2019 / 2496SoundEffects - Raw Noise Sound Effects 1,Radio Tunin
 SwitchOff,Boom Library - Casual UI,UIClick_CLICK PLASTIC-Large Button Release Chunky_B00M_CUCK.wav,0.455,0.24,0,1.0,1,72,12500
 SwitchOff,Boom Library - Casual UI,UIClick_CLICK PLASTIC-Small Latch Button_B00M_CUCK.wav,3.981,0.23,0.016,0.9,0.62,72,12500
 SwitchOff,Sonniss 2019 / 2496SoundEffects - Raw Noise Sound Effects 1,Radio Tuning Static Noise Collection 2.Wav,20,0.25,0.021,1.0,0.23,72,3400
-TvTap,Boom Library - Casual UI,CLOTHImpt_IMPACT-Leather Jacket_B00M_CUCK.wav,0.229,0.28,0,0.93,1,72,12500
-TvTap,Boom Library - Casual UI,PLASImpt_IMPACT-Plastic Box Close Snap_B00M_CUCK.wav,1.657,0.33,0.016,0.67,0.79,72,4300
-TvTap,Sonniss 2019 / Coll Anderson - House Library Add Ons,EFX INT China Glass Rattle 18.wav,2.599,0.18,0.038,0.61,0.12,72,12500
+TvTap,Boom Library - Casual UI,CLOTHImpt_IMPACT-Leather Jacket_B00M_CUCK.wav,0.229,0.28,0,0.89,0.7,72,7200
+TvTap,Boom Library - Casual UI,PLASImpt_IMPACT-Plastic Box Close Snap_B00M_CUCK.wav,1.657,0.33,0.008,0.72,0.88,72,5400
+TvTap,Sonniss 2019 / InspectorJ - Wooden Fence Destruction,WoodenFence_Thud_Multi_1.wav,0.939,0.36,0.003,0.78,0.91,51,1070
+TvTap,Sonniss 2019 / Articulated Sounds - Ghosts Return,"DOOR KNOCK Bathroom A, Wood, Heavy, Fist, Medium 01, From INSIDE.wav",2.189,0.287,0.011,0.64,0.73,48,1800
+TvTap,Sonniss 2019 / Coll Anderson - House Library Add Ons,EFX INT China Glass Rattle 18.wav,2.447,0.34,0.041,0.88,0.23,420,5400
 Lamp,Boom Library - Casual UI,UIClick_CLICK PLASTIC-Modern Light_B00M_CUCK.wav,1.445,0.13,0,0.82,1,72,12500
 Lamp,Sonniss 2019 / Pole Position - FSO Polonez 1500 Police Car 1984,polonez_1500_t30_var_sfx_wiper_switch_2_interior_pov_XY_RSM191.wav,0.369,0.18,0.011,1.29,0.67,72,12500
 Flicker,Sonniss 2019 / 2496SoundEffects - Raw Noise Sound Effects 1,Radio Tuning Static Noise Collection 2.Wav,19.1,0.09,0,1.0,0.38,72,8400
 Flicker,Boom Library - Casual UI,UIClick_CLICK PLASTIC-Closure On Cellphone_B00M_CUCK.wav,0.213,0.1,0.057,1.44,0.79,72,12500
-Scrape,Sonniss 2019 / Sound Ex Machina - SCRATCHES,Scratching knife on wooden table.wav,0.063,0.21,0,1.15,0.205,72,2900
-Scrape,Boom One,PAPRFric_Paper Slide Dirty Surface Short_B00M_ONE.wav,0.28,0.35,0,1.07,0.74,145,6500
+Scrape,Sonniss 2019 / Sound Ex Machina - SCRATCHES,Scratching knife on wooden table.wav,0.048,0.41,0,0.8,0.87,118,8500
+Scrape,Sonniss 2019 / Sound Ex Machina - SCRATCHES,Scratching knife on wooden table.wav,0.332,0.392,0,0.87,0.87,118,8500
+Scrape,Sonniss 2019 / Sound Ex Machina - SCRATCHES,Scratching knife on wooden table.wav,0.14,0.46,0,1.04,0.87,118,8500
+Scrape,Sonniss 2019 / Sound Ex Machina - SCRATCHES,Scratching knife on wooden table.wav,0.37,0.373,0,0.84,0.87,118,8500
+Scrape,Boom One,PAPRFric_Paper Slide Dirty Surface Short_B00M_ONE.wav,1.46,1.6935,0,1.0,0.14,320,5100
 Sip,Sonniss 2019 / Eiravaein Works - WakeyWakey,"WakeyWakey,tea,gaiwan,ceramic,glazed,thick,3piece,cup,full,drink,sipping,slurp,swallow,mouthclicks,alt5.wav",0.35,0.66,0,1.12,0.92,72,8600
 Sip,Boom One,FOODDrnk_Swallow Water Large Sips_B00M_ONE.wav,3.33,0.38,0.47,1.14,0.45,72,3200
 CupLift,Sonniss 2019 / Eiravaein Works - WakeyWakey,"WakeyWakey,coffee,grinder,manual,ceramic,glass,silicone,attachjar,screwon,alt.wav",0.062,0.27,0,1.0,0.44,72,6800

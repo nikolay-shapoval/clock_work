@@ -33,9 +33,7 @@ namespace LastMinute.EditorBuild
                 Box(wall,"Shelf bracket","Iron",P(x,2.618f,5.203f),P(.139f,1.185f,.147f));
                 Rod(wall,"Brace "+i,"Iron",.061f,P(x,2.092f,5.163f),P(x,3.197f,2.975f));
             }
-            Rod(wall,"Antenna lead","Silk",.034f,P(7.79f,4.14f,4.44f),P(8.572f,3.606f,4.84f),
-                P(8.864f,3.2f,4.978f),P(8.901f,2.385f,5.039f),P(8.964f,1.49f,5.031f),
-                P(9.116f,1.322f,5.02f),P(9.33f,1.274f,5.019f));
+            WallPower(wall);
             var clock = WallClock(wall);
             var page = Calendar(wall);
             Fuse(wall,"Shopfront");
@@ -109,6 +107,33 @@ namespace LastMinute.EditorBuild
                 P(.633f,1.591f,.65f),2,35).feedback;
             Street(room);
             return service;
+        }
+
+        // The bench and counter prefabs share the same origin. Both cable
+        // ends sit inside their plug bodies, even when viewed from the side.
+        static readonly Vector3 Outlet = P(8.29f,1.43f,5.4f);
+        static Vector3 PowerPlug(int side) => Outlet + P(.31f*side,0,-.386f);
+
+        void WallPower(Transform wall)
+        {
+            Plate(wall,"Outlet gasket","Ebony",Outlet-P(0,0,.026f),P(1.37f,.763f,.076f),.078f);
+            Plate(wall,"Bakelite outlet","Work log",Outlet-P(0,0,.12f),P(1.33f,.727f,.154f),.084f,.032f);
+            var face = P(90,0,0);
+            for (int side=-1;side<=1;side+=2)
+            {
+                var plug = PowerPlug(side);
+                Disk(wall,"Socket recess","Iron",plug+P(0,0,.187f),.235f,.024f,.009f,32,face);
+                Disk(wall,"Plug flange","Ebony",plug+P(0,0,.144f),.209f,.085f,.016f,32,face);
+                Disk(wall,"Plug","Silk",plug+P(0,0,.047f),.166f,.154f,.024f,32,face);
+                Disk(wall,"Cord sleeve","Ebony",plug+P(0,.202f*side,0),.063f,.194f,.012f,16);
+                Disk(wall,"Fastener","Iron",Outlet+P(0,.221f*side,-.202f),.033f,.021f,.005f,16,face);
+            }
+            // Route the receiver lead around the right edge of the wooden shelf.
+            var tv = PowerPlug(1);
+            Rod(wall,"TV power cord","Silk",.034f,P(7.79f,4.14f,4.44f),P(8.265f,3.852f,4.827f),
+                P(8.527f,3.723f,4.97f),P(8.704f,3.624f,5.035f),P(8.825f,3.488f,5.064f),
+                P(8.87f,3.26f,5.066f),P(8.859f,2.923f,5.048f),P(8.71f,2.429f,5.023f),
+                tv+Vector3.up*.51f,tv);
         }
 
         Transform WallClock(Transform t)

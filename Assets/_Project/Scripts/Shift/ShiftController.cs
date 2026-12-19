@@ -137,6 +137,7 @@ namespace LastMinute
                 var hit = (Motion || ClosingPocket) && !VisitorProps ? null : scene.Pick(input.Position,allowed);
                 Focus = hit ? hit.id : Part.None;
                 opening.Focus = Focus;
+                var previousView = cameraRig.Mode;
                 ViewGesture(input);
                 if (opening.Serving)
                 {
@@ -168,6 +169,9 @@ namespace LastMinute
                     Present(input,dt);
                     if (Kit && Kit.Done) Ready();
                 }
+                bool changedByBack = (input.RightDown || input.RightUp) && cameraRig.Mode != previousView;
+                if (input.CameraButton || changedByBack)
+                    opening.sound.Play(VisitSound.Plastic,.55f);
             }
 
             bool frozen = opening.Catching;
@@ -260,7 +264,7 @@ namespace LastMinute
             if (opening.Catching && Focus == Part.Watch) icon = PointerIcon.Valid;
             if (repair.Scratches.Active) icon = PointerIcon.Hold;
             var locked = repair.Scratches.Active ? repair.Scratches.Tip : Kit && !opening.Serving ? Kit.Lock : null;
-            hand.Step(input.Position,locked,null,dt);
+            hand.Step(input.Position,locked,null,dt,repair.Scratches.Active);
             scene.Step(opening.Catching ? Part.Watch : Focus,dt);
             if (!opening.Catching)
                 cameraRig.Step(dt,Storage.Pocket ? manager.Game.Stage : RepairStage.Examine,hand.Busy,false);

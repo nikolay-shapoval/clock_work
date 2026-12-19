@@ -20,7 +20,7 @@ namespace LastMinute
         public AudioClip[] clips;
         public AudioSource window, counter, receiver, speaker, hiss;
         GameManager owner;
-        AudioSource wind, room;
+        AudioSource wind, room, menu, scrape;
         readonly AudioSource[] voices = new AudioSource[8];
         int nextVoice;
 
@@ -36,6 +36,11 @@ namespace LastMinute
             hiss.volume = 0;
             speaker.volume = 0;
             room = Loop(counter,clips[(int)VisitSound.Room],0);
+            menu = gameObject.AddComponent<AudioSource>();
+            menu.playOnAwake = false;
+            menu.spatialBlend = 0;
+            menu.ignoreListenerPause = true;
+            scrape = Loop(counter,clips[(int)VisitSound.Scrape],.45f);
             for (int i=0;i<voices.Length;i++)
             {
                 var point = new GameObject("Workshop sound "+i).transform;
@@ -63,6 +68,31 @@ namespace LastMinute
 
         bool Loaded(VisitSound sound) => Ready && clips[(int)sound] &&
             clips[(int)sound].loadState == AudioDataLoadState.Loaded;
+
+        // Only interface feedback bypasses the listener pause. It still uses
+        // the player's master volume, including when previewing a slider.
+        public void Menu(VisitSound sound, float gain, float pitch = 1)
+        {
+            if (!Loaded(sound) || owner.Volume <= 0) return;
+            menu.pitch = pitch;
+            menu.volume = gain;
+            menu.clip = clips[(int)sound];
+            menu.Play();
+        }
+
+        public void ScrapeWood(float speed, float dt)
+        {
+            if (speed <= 0 || !Loaded(VisitSound.Scrape))
+            {
+                if (scrape && scrape.isPlaying) scrape.Pause();
+                if (scrape) scrape.volume = 0;
+                return;
+            }
+            float pressure = Mathf.Sqrt(Mathf.Clamp01(speed/6.5f));
+            float blend = 1-Mathf.Exp(-dt*28);
+            scrape.pitch = Mathf.Lerp(scrape.pitch,.68f+.59f*pressure,blend);
+            Fade(scrape,.055f+.38f*pressure,dt*10);
+        }
 
         public void Play(VisitSound sound, float volume = 1)
         {

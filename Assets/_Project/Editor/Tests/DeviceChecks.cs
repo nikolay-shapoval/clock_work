@@ -100,12 +100,13 @@ namespace LastMinute.EditorBuild
                         "Camera indicator is not at the bottom centre");
                     InputSystem.QueueStateEvent(device,new MouseState {position=at}.WithButton(MouseButton.Left));
                     Pump();
-                    Check(delivered.RightDown && delivered.RightUp && !delivered.Down,
+                    Check(delivered.CameraButton && delivered.RightDown && delivered.RightUp && !delivered.Down,
                         "Camera indicator did not produce the Back action");
                     Pump();
+                    Check(!delivered.CameraButton,"Holding the camera button repeated the click");
                     InputSystem.QueueStateEvent(device,new MouseState {position=at});
                     Pump();
-                    Check(!delivered.Down && !delivered.Up &&
+                    Check(!delivered.CameraButton && !delivered.Down && !delivered.Up &&
                         !delivered.RightDown && !delivered.RightUp,"Camera input leaked into the scene");
                 }
                 finally

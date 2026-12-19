@@ -36,7 +36,7 @@ namespace LastMinute
             EnhancedTouchSupport.Enable();
             nav = new TouchNavigation(owner);
             var ui = game.ui;
-            pauseItems = new Selectable[] { ui.resume,ui.volume,ui.sensitivity,ui.restart,ui.back };
+            pauseItems = new Selectable[] { ui.resume,ui.volume,ui.sensitivity,ui.restart,ui.about };
             results = new Selectable[] { ui.playAgain,ui.credits };
             creditItems = new Selectable[] { ui.ContactLinks[0],ui.ContactLinks[1],ui.ContactLinks[2],ui.closeCredits };
             point = new Vector2(Screen.width*.5f,Screen.height*.5f);
@@ -184,7 +184,7 @@ namespace LastMinute
                 bool back = nav.BackAt(point);
                 overControl = pause || back;
                 if (overControl)
-                    return new PointerFrame(point,default,rightDown:back,rightUp:back,escape:pause);
+                    return new PointerFrame(point,default,escape:pause,cameraButton:back);
 
                 // On an inspectable face a second finger can land one or two
                 // frames later. Buffer the first contact briefly, but never
@@ -217,7 +217,7 @@ namespace LastMinute
                 if (submit) ui.begin.onClick.Invoke();
                 return;
             }
-            bool creditsOpen = game.State == Session.Finished && ui.creditPanel.activeSelf;
+            bool creditsOpen = ui.ShowingCredits;
             if (creditsOpen && cancel)
             {
                 ui.closeCredits.onClick.Invoke();
@@ -225,7 +225,7 @@ namespace LastMinute
             }
             var eventSystem = EventSystem.current;
             if (!eventSystem) return;
-            var items = game.State == Session.Paused ? pauseItems : creditsOpen ? creditItems : results;
+            var items = creditsOpen ? creditItems : game.State == Session.Paused ? pauseItems : results;
             int index = 0;
             for (int i=0;i<items.Length;i++)
                 if (items[i].gameObject == eventSystem.currentSelectedGameObject) { index = i; break; }
@@ -235,7 +235,11 @@ namespace LastMinute
                 vertical ? (v.y > 0 ? -1 : 1) : (v.x > 0 ? 2 : -2);
             if (direction != 0 && (direction != menuDirection || nextMenuMove <= 0))
             {
-                if (vertical) index = (index + direction + items.Length)%items.Length;
+                if (vertical)
+                {
+                    index = (index + direction + items.Length)%items.Length;
+                    ui.FocusTick();
+                }
                 else if (items[index] is Slider slider)
                     slider.normalizedValue += Mathf.Sign(v.x)*.05f;
                 nextMenuMove = direction == menuDirection ? .15f : .32f;

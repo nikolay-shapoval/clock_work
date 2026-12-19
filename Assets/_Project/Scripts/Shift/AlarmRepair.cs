@@ -11,7 +11,7 @@ namespace LastMinute
         int beatIndex, lastHit;
         bool ringing;
         Transform windingContact;
-        GameObject windingGlow;
+        GameObject crownGlow;
         Quaternion lastStrikePose;
         protected override float CarryHeight => 1.17f;
         public override Part RequiredTool => StepId == JobStep.WindAlarm ? Part.Key : Part.None;
@@ -30,12 +30,14 @@ namespace LastMinute
             target.focus = focus;
             target.feedback.surfaces = hammer.GetComponentsInChildren<MeshRenderer>(true);
             var disc = game.repair.scene[Part.Cover].transform.Find("Crystal").GetComponent<MeshFilter>().sharedMesh;
-            windingGlow = TargetGlow.Create(square,disc,Vector3.up*.116f,.405f);
+            // The final control is the small knurled wheel beside the dial.
+            // Keep the halo parallel to the dial, independent of the wheel's roll.
+            crownGlow = TargetGlow.Create(body,disc,setting.localPosition+new Vector3(.025f,.153f,-.045f),.154f);
         }
 
         public override void Suspend()
         {
-            windingGlow.SetActive(false);
+            crownGlow.SetActive(false);
             if (StepId == JobStep.Rhythm) RestartBeat();
         }
 
@@ -69,9 +71,9 @@ namespace LastMinute
         protected override float GuideLight(Part id)
         {
             if (StepId == JobStep.Rhythm && id == Part.Test)
-                return Beat ? 1.26f : .43f;
-            if (StepId == JobStep.WindAlarm && id == Part.Insert) return 1.26f+.34f*Mathf.Sin(age*5.2f);
-            if (StepId == JobStep.FaceUp && id == Part.Workpiece) return .48f+.12f*Mathf.Sin(age*4.3f);
+                return Beat ? .94f : .19f;
+            if (StepId == JobStep.WindAlarm && id == Part.Insert) return .52f;
+            if (StepId == JobStep.SetAlarm && id == Part.Crown) return 1.16f+.28f*Mathf.Sin(age*4.2f);
             return base.GuideLight(id);
         }
 
@@ -105,7 +107,6 @@ namespace LastMinute
                     Lock = windingContact;
                     timer = 0;
                     ringing = true;
-                    windingGlow.SetActive(false);
                     audioBank.Play(VisitSound.Ratchet);
                     break;
                 case JobStep.Rhythm:
@@ -130,6 +131,7 @@ namespace LastMinute
                     Enter(JobStep.SetAlarm);
                     break;
                 case JobStep.SetAlarm:
+                    crownGlow.SetActive(false);
                     Finish();
                     break;
             }
@@ -137,8 +139,8 @@ namespace LastMinute
 
         protected override void Animate(float dt)
         {
-            bool guide = StepId == JobStep.WindAlarm && !ringing;
-            if (windingGlow.activeSelf != guide) windingGlow.SetActive(guide);
+            bool guide = StepId == JobStep.SetAlarm;
+            if (crownGlow.activeSelf != guide) crownGlow.SetActive(guide);
             seconds.localRotation = Quaternion.Euler(0,Mathf.Floor(order.ServiceTime)*6,0);
             if (StepId == JobStep.RemoveFault)
                 broken.localRotation = Quaternion.Euler(0,78*age+33*Mathf.Sin(5*age),0);

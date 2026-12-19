@@ -52,7 +52,8 @@ namespace LastMinute
                 if (VisitorProps && DeskProp(id)) return true;
                 if (id == Part.Customer) return cameraRig.Mode != ViewMode.Ledger && (opening.Choosing ||
                     opening.Stage == VisitStage.Offer || opening.Stage == VisitStage.Payment);
-                if (id == Part.Offer) return opening.Stage == VisitStage.Offer || opening.Choosing && !ledger.Open;
+                if (id == Part.Offer) return opening.Stage == VisitStage.Offer || opening.Choosing && !ledger.Open ||
+                    opening.ConfirmingPayment;
                 if (id == Part.Banknotes) return opening.Stage == VisitStage.Payment;
                 if (opening.Choosing)
                 {

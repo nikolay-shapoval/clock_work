@@ -10,7 +10,7 @@ Friday, 19 December 2003. You are at Armen’s watch bench in Gyumri. Blowing sn
 
 ## Play
 
-A gesture unlocks sound in the browser. The pause menu controls master volume. The TV and radio have separate volume controls.
+A gesture unlocks sound in the browser. The pause menu has a master volume slider and an About page with developer contact links. The TV and radio have separate volume controls.
 
 Each visitor has a different knock. Opening the hatch brings in the wind and footsteps in snow. During calibration the wall clock quietens so that you can hear the watch on the mat. Dialogue is subtitled without voice acting.
 
@@ -36,7 +36,7 @@ The [television](Docs/TELEVISION.md) has seven local programmes. It starts on Ga
 3. Gagik pays in advance. Click his three bills once, then click the suspended watch within 2.5 seconds. Missing it cracks the glass. Before opening the cover, lift the damaged glass with tweezers, collect a round replacement from Crystals and fit it to the dial. Armen already knows him and automatically records the advance.
 4. The first job goes on the mat. If the mat is occupied, the new watch goes to its numbered box on the left. Choose a box or a notebook row to change jobs. Each set of parts, the repair progress and your inspection view are kept separately until the shift ends.
 5. The required tool glows yellow. When a new part is needed, the camera frames the cabinet and lights the relevant drawer. Click the drawer, then the highlighted recess. Take the part from the tray and click its seat. Reopen the drawer and click the vacant recess to return an unused part.
-6. When the customer comes back, click the highlighted repaired watch in its box. Take the money with one click. Gagik has already paid. Armen totals the receipts after everyone has collected their watches.
+6. When the customer comes back, click the highlighted repaired watch in its box. To take payment, click the same watch again or click the bills. Gagik has already paid. Armen totals the receipts after everyone has collected their watches.
 
 ![The notebook at closing time](Docs/Images/ledger.png)
 
@@ -81,7 +81,7 @@ Tap an object and its destination. Hold on a screw, the winding socket or a moun
 - **Nina Pavlovna · 50 rubles.** Use the tweezers to remove the jammed spring bar. Take a new bar from Springs, fit it into the strap loop and move the strap up to the lugs. Click the gauge as the moving mark crosses the centre.
 - **Gia · 100 rubles.** Flip the digital watch. Unscrew each back screw and click the highlighted tray seat to set it down. Remove the plate, unscrew the stripped battery clamp screw and put it in the tray. Fit the short replacement from Screws and press it five times. Refit the plate, pick each screw up from the tray and click its matching hole. Turn the watch face up.
 - **Seda · 200 rubles.** Lift the bezel and cracked crystal. Turn the crown to find the jam, then remove the bent hand. Install a replacement from Hands and turn the crown past six. Fit a new crystal from Crystals. Return the bezel and press four times, alternating sides.
-- **Astafiy · 100 rubles.** Turn the alarm clock over. Replace the broken winder with the one from Keys. Use the winding key to wind the bell. Tap three times in time with the hammer, turn the clock over, then click the crown to set the alarm to 6:40.
+- **Astafiy · 100 rubles.** Turn the alarm clock over. Replace the broken winder with the one from Keys. Use the winding key to wind the bell. Tap three times in time with the hammer, turn the clock over, then click the highlighted crown on the right to set the alarm to 6:40.
 - **Gagik · 150 rubles.** Open the latch. The magnifier is optional. Hold the screwdriver on each retaining screw and transfer both to the tray. Use the tweezers to lift the bridge and remove the damaged wheel. Take a replacement from Axles. Hold it over the spindle to align it, then do the same for the bridge. Return and tighten the screws. Hold the winding key on the arbor, release in the green band and use the same screwdriver to slide the regulator sideways. Wait for a steady beat, close the cover. Circular turns also work for the screws and key.
 
 </details>
