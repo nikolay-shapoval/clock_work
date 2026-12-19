@@ -11,7 +11,7 @@ namespace LastMinute.EditorBuild
             if (!valid) throw new InvalidOperationException("[TLM] " + message);
         }
 
-        [MenuItem("Tools/The Last Minute/Tests/Repair logic")]
+        [MenuItem("Tools/Clock Work/Tests/Repair logic")]
         public static void CheckLogic()
         {
             CheckSchedule();

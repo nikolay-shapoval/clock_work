@@ -12,7 +12,7 @@ namespace LastMinute.EditorBuild
 {
     public static partial class WorkshopProject
     {
-        [MenuItem("Tools/The Last Minute/Generate Project",false,1)]
+        [MenuItem("Tools/Clock Work/Generate Project",false,1)]
         public static void Generate()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -45,8 +45,8 @@ namespace LastMinute.EditorBuild
 
         static void ConfigurePlayer()
         {
-            PlayerSettings.companyName = "Bellerive";
-            PlayerSettings.productName = "The Last Minute";
+            PlayerSettings.companyName = "Mandragora";
+            PlayerSettings.productName = "CLOCK WORK";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.bellerive.thelastminute");
             WorkshopIcon.Apply();
             PlayerSettings.bundleVersion = "1.0.0";
@@ -68,7 +68,7 @@ namespace LastMinute.EditorBuild
             EnsureWebProfile();
         }
 
-        [MenuItem("Tools/The Last Minute/Tests/Validate scene")]
+        [MenuItem("Tools/Clock Work/Tests/Validate scene")]
         public static void Validate()
         {
             var scene = SceneManager.GetActiveScene();

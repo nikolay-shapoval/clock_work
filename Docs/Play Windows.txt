@@ -1,7 +1,7 @@
-ПОСЛЕДНЯЯ МИНУТА    ·    THE LAST MINUTE
+CLOCK WORK
 Windows x64    /    RU    EN
 
-Распакуйте весь архив в одну папку. Откройте The Last Minute.exe.
+Распакуйте весь архив в одну папку. Откройте Clock Work.exe.
 Телевизор показывает семь записанных передач.
 Красное радио за лампой принимает прямой эфир через интернет. Щелчок по левой ручке включает или выключает его.
 Колёсико над левой ручкой меняет громкость. Правая ручка переключает станции щелчком или колёсиком.
@@ -27,7 +27,7 @@ Start / Options открывает паузу. В меню используйт�
 Язык RU или EN можно выбрать вверху справа. Esc открывает паузу с настройками и перезапуском.
 Чтобы выйти из игры, закройте окно или нажмите Alt+F4.
 
-Extract the whole archive, then open The Last Minute.exe.
+Extract the whole archive, then open Clock Work.exe.
 The TV has seven recorded programmes.
 The red radio behind the lamp plays live internet stations. Click the left knob for power and scroll over it for volume.
 Click or scroll on the right knob to tune to another station.

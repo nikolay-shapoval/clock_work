@@ -25,7 +25,7 @@ namespace LastMinute.EditorBuild
 
         internal void Assemble()
         {
-            var root = Group(null, "The Last Minute");
+            var root = Group(null, "CLOCK WORK");
             game = root.gameObject.AddComponent<GameManager>();
             sequence = root.gameObject.AddComponent<RepairSequenceController>();
             interaction = root.gameObject.AddComponent<InteractionManager>();

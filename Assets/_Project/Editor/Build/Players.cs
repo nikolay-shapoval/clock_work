@@ -32,11 +32,11 @@ namespace LastMinute.EditorBuild
             EditorUtility.SetDirty(profile);
         }
 
-        [MenuItem("Tools/The Last Minute/Build WebGL", false, 31)]
+        [MenuItem("Tools/Clock Work/Build WebGL", false, 31)]
         public static void BuildWebGL() => Build(BuildTarget.WebGL,"Builds/WebGL");
 
-        [MenuItem("Tools/The Last Minute/Build Windows", false, 32)]
-        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64,"Builds/Windows/The Last Minute.exe");
+        [MenuItem("Tools/Clock Work/Build Windows", false, 32)]
+        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64,"Builds/Windows/Clock Work.exe");
 
         static void Build(BuildTarget target, string destination)
         {

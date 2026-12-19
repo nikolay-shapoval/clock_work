@@ -21,7 +21,7 @@ namespace LastMinute
         PinSupply, KeySupply, HandSupply, ScrewSupply, AxleSupply, GlassSupply,
         // A single, replaceable set of targets for the work currently on the mat.
         Workpiece, FastenerA, FastenerB, Plate, Fault, Seat, Insert, Crystal, Crown,
-        BezelLeft, BezelRight, Test, Strap
+        BezelLeft, BezelRight, Test, Strap, FastenerSeatA, FastenerSeatB
     }
 
     public enum Cue

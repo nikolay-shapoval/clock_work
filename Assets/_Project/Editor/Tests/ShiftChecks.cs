@@ -34,7 +34,7 @@ namespace LastMinute.EditorBuild
             throw new InvalidOperationException("No seed found");
         }
 
-        static int Scenario => Flag("-twoOrders") ? 0 : (Flag("-shortShift") || Flag("-visitorVisual")) ? 1 :
+        static int Scenario => (Flag("-twoOrders") || Flag("-digitalManual")) ? 0 : (Flag("-shortShift") || Flag("-visitorVisual")) ? 1 :
             Flag("-alarm") ? 3 : (Flag("-pocket") || Flag("-quickIteration") || Flag("-glass")) ? 4 : Flag("-switch") ? 5 : Flag("-devices") ? 6 : Flag("-keyboard") ? 7 : Flag("-pad") ? 8 : 2;
 
         static IEnumerator RunChecks()
@@ -60,6 +60,31 @@ namespace LastMinute.EditorBuild
             if (Flag("-visitorVisual"))
             {
                 replay.VisitorVisual();
+                yield break;
+            }
+            if (Flag("-branding"))
+            {
+                manager.ui.Display(Session.Finished);
+                manager.ui.end.alpha = 1;
+                manager.ui.credits.onClick.Invoke();
+                var panel = manager.ui.creditPanel.transform;
+                Check(panel.Find("Fonts") == null && manager.ui.ContactLinks.Length == 3,"Credits still include the fonts or omit a contact");
+                WorkshopLanguage.Select(Language.Russian,false);
+                Check(panel.Find("Title").GetComponent<TMPro.TMP_Text>().text == "CLOCK WORK" &&
+                    panel.Find("Line one").GetComponent<TMPro.TMP_Text>().text == "Создано Николаем Шаповалом" &&
+                    panel.Find("Line two").GetComponent<TMPro.TMP_Text>().text == "для Mandragora","Russian credits");
+                WorkshopCapture.Frame(manager,"ClockWork-Credits-RU");
+                WorkshopLanguage.Select(Language.English,false);
+                Check(panel.Find("Line one").GetComponent<TMPro.TMP_Text>().text == "Created by Nikolay Shapoval" &&
+                    panel.Find("Line two").GetComponent<TMPro.TMP_Text>().text == "for Mandragora","English credits");
+                WorkshopCapture.Frame(manager,"ClockWork-Credits-EN");
+                Debug.Log("[TLM] CLOCK WORK branding, bilingual attribution and three contact links checked.");
+                yield break;
+            }
+            if (Flag("-digitalManual"))
+            {
+                replay.GiaFirst();
+                replay.FinishDigital();
                 yield break;
             }
             if (Flag("-glass"))
@@ -230,8 +255,21 @@ namespace LastMinute.EditorBuild
                 Shot("LCD");
                 Tap(Part.Workpiece,.86f);
                 Shot("Back");
-                Tap(Part.FastenerA,1.36f);
-                Tap(Part.FastenerB,1.36f);
+                var kit = (DigitalRepair)Current.Kit;
+                Tap(Part.FastenerA,.95f);
+                Check(kit.Holding && kit.bolts[0].parent != kit.inTray[0],"Screw moved to the tray without a second click");
+                Shot("Digital-CarriedScrew");
+                // Cancel once to verify an unscrewed part is still recoverable.
+                Step(last,rightDown:true);
+                Step(last,rightUp:true);
+                Rest(.42f);
+                if (Rig.Mode != ViewMode.Work) { Tap(Part.Workpiece,1.16f); }
+                Tap(Part.FastenerA,.24f);
+                Check(kit.Holding,"Loosened screw could not be recovered");
+                Tap(Part.Tray,.43f);
+                Tap(Part.FastenerB,.95f);
+                Check(kit.Holding && kit.bolts[1].parent != kit.inTray[1],"Second screw moved automatically");
+                Tap(Part.Tray,.43f);
                 Check(Current.Kit.StepId == JobStep.LiftPlate,"Not both screws in tray");
             }
 
@@ -280,7 +318,9 @@ namespace LastMinute.EditorBuild
                 if (Rig.Mode != ViewMode.Work) Tap(Part.Workpiece,1.16f);
                 Tap(Part.Plate);
                 Shot("Clamp");
-                Tap(Part.Fault,1.36f);
+                Tap(Part.Fault,.95f);
+                Check(Current.Kit.Holding,"Removed clamp screw was not held");
+                Tap(Part.Tray,.43f);
                 Supply(Drawer.Screws);
                 Tap(Part.Insert,.17f);
                 Tap(Part.Seat);
@@ -289,8 +329,12 @@ namespace LastMinute.EditorBuild
                 Check(Current.Kit.Hits == 1,"Delay should cost one step");
                 for(int i=0;i<4;i++) Tap(Part.Insert,.19f);
                 Tap(Part.Plate);
-                Tap(Part.FastenerB,1.36f);
-                Tap(Part.FastenerA,1.36f);
+                Tap(Part.FastenerB,.32f);
+                Check(Current.Kit.Holding,"Tray screw was not held for reassembly");
+                Tap(Part.FastenerSeatB,1.16f);
+                Tap(Part.FastenerA,.32f);
+                Check(Current.Kit.Holding,"Second tray screw was not held");
+                Tap(Part.FastenerSeatA,1.16f);
                 Tap(Part.Workpiece,1.24f);
                 Shot("LCD-Fixed");
                 Rest(3.47f);

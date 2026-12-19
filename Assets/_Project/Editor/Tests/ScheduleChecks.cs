@@ -38,7 +38,7 @@ namespace LastMinute.EditorBuild
             Check(stock.Count==6,"All drawers must have stock");
         }
 
-        [MenuItem("Tools/The Last Minute/Tests/Visitor scheduling")]
+        [MenuItem("Tools/Clock Work/Tests/Visitor scheduling")]
         public static void CheckSchedule()
         {
             var data = AssetDatabase.LoadAssetAtPath<GameObject>(ShiftPath).GetComponent<ShiftController>().profiles;

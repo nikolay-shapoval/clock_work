@@ -9,7 +9,11 @@ namespace LastMinute
         public Transform lid, lidSeat, lidTray, ruined, scrap, mount, clamp;
         public GameObject digits, colon;
         public TextMeshPro time;
-        int removed;
+        int removed, looseBolts;
+        int carriedBolt = -1;
+        bool carryingOut;
+        readonly Transform[] raisedSeats = new Transform[3];
+        readonly GameObject[] trayGuides = new GameObject[3], socketGuides = new GameObject[2];
         bool eased;
         int minute = -1;
         int activeBolt = -1;
@@ -20,7 +24,85 @@ namespace LastMinute
         Quaternion boltRotation;
         public override bool Locked => base.Locked || activeBolt >= 0;
         public override Part RequiredTool => StepId == JobStep.Unscrew || StepId == JobStep.Refit ||
-            StepId == JobStep.Press ? Part.Driver : Part.None;
+            StepId == JobStep.Press || StepId == JobStep.RemoveFault ? Part.Driver : Part.None;
+        protected override float CarryHeight => carriedBolt >= 0 ? 1.02f : base.CarryHeight;
+
+        public override void Initialize(GameManager game)
+        {
+            base.Initialize(game);
+            var mesh = game.repair.scene[Part.Cover].transform.Find("Crystal").GetComponent<MeshFilter>().sharedMesh;
+            int count = targets.Length;
+            System.Array.Resize(ref targets,count+2);
+            for (int i=0;i<3;i++)
+            {
+                var socket = SocketOf(i);
+                raisedSeats[i] = new GameObject("Loosened screw rest").transform;
+                raisedSeats[i].SetParent(socket,false);
+                raisedSeats[i].localPosition = Vector3.up*.14f;
+                trayGuides[i] = TargetGlow.Create(TrayOf(i),mesh,Vector3.up*.012f,.106f);
+                if (i==2) break;
+                var point = new GameObject("Empty screw hole");
+                point.transform.SetParent(socket,false);
+                point.layer = InteractionManager.InteractionLayer;
+                var collider = point.AddComponent<BoxCollider>();
+                collider.isTrigger = true;
+                collider.size = new Vector3(.32f,.16f,.32f);
+                var target = point.AddComponent<Interactable>();
+                target.id = Part.FastenerSeatA+i;
+                target.focus = point.transform;
+                target.contact = collider;
+                target.priority = 6;
+                target.minimumRadius = 35;
+                target.feedback = point.AddComponent<HoverFeedback>();
+                target.feedback.surfaces = System.Array.Empty<Renderer>();
+                targets[count+i] = target;
+                socketGuides[i] = TargetGlow.Create(point.transform,mesh,Vector3.up*.035f,.115f);
+            }
+        }
+
+        Transform BoltOf(int index) => index == 2 ? ruined : bolts[index];
+        Transform SocketOf(int index) => index == 2 ? mount : capSeats[index];
+        Transform TrayOf(int index) => index == 2 ? scrap : inTray[index];
+
+        void ShowBoltGuide()
+        {
+            for (int i=0;i<trayGuides.Length;i++)
+                trayGuides[i].SetActive(carriedBolt == i && carryingOut);
+            for (int i=0;i<socketGuides.Length;i++)
+                socketGuides[i].SetActive(carriedBolt == i && !carryingOut);
+        }
+
+        public override void Suspend()
+        {
+            if (activeBolt < 0) return;
+            var bolt = BoltOf(activeBolt);
+            var home = removingBolt ? SocketOf(activeBolt) : TrayOf(activeBolt);
+            bolt.SetParent(home,false);
+            bolt.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
+            bolt.localScale = Vector3.one;
+            activeBolt = -1;
+            Lock = null;
+            hand.ReturnAll();
+        }
+
+        public override void PutBack()
+        {
+            if (carriedBolt < 0) { base.PutBack(); return; }
+            var home = carryingOut ? raisedSeats[carriedBolt] : TrayOf(carriedBolt);
+            var bolt = held;
+            carriedBolt = -1;
+            ShowBoltGuide();
+            Lock = null;
+            hand.ReturnAll();
+            if (AtWork) Move(bolt,home,.24f);
+            else
+            {
+                held = null;
+                bolt.SetParent(home,false);
+                bolt.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
+                bolt.localScale = Vector3.one;
+            }
+        }
 
         void Display(float t, bool testing)
         {
@@ -35,6 +117,8 @@ namespace LastMinute
 
         public override bool Accepts(Part id)
         {
+            if (carriedBolt >= 0)
+                return carryingOut ? id == Part.Tray : id == Part.FastenerSeatA+carriedBolt;
             int index = id == Part.FastenerA ? 0 : id == Part.FastenerB ? 1 : -1;
             return StepId switch
             {
@@ -51,6 +135,12 @@ namespace LastMinute
 
         protected override void Click(Part id)
         {
+            if (carriedBolt >= 0)
+            {
+                if (carryingOut) StoreBolt();
+                else InstallBolt();
+                return;
+            }
             switch (StepId)
             {
                 case JobStep.TurnOver:
@@ -58,15 +148,17 @@ namespace LastMinute
                     Enter(JobStep.Unscrew);
                     break;
                 case JobStep.Unscrew:
+                    Unscrew(id == Part.FastenerA ? 0 : 1);
+                    break;
                 case JobStep.Refit:
-                    BeginBolt(id == Part.FastenerA ? 0 : 1,StepId == JobStep.Unscrew);
+                    CarryBolt(id == Part.FastenerA ? 0 : 1,false);
                     break;
                 case JobStep.LiftPlate:
                     Move(lid,lidTray);
                     Enter(JobStep.RemoveFault);
                     break;
                 case JobStep.RemoveFault:
-                    BeginBolt(2,true);
+                    Unscrew(2);
                     break;
                 case JobStep.TakeSpare: Take(insert,JobStep.Install); break;
                 case JobStep.Install:
@@ -108,6 +200,7 @@ namespace LastMinute
                 AnimateBolt(dt);
                 return;
             }
+            if (carriedBolt < 0 && StepId != JobStep.Press) Lock = null;
             if (StepId == JobStep.Press)
             {
                 Lock = insert;
@@ -128,9 +221,57 @@ namespace LastMinute
             if (StepId == JobStep.Prove && age >= 2.45f) Enter(JobStep.Ready);
         }
 
-        Transform Bolt => activeBolt == 2 ? ruined : bolts[activeBolt];
-        Transform BoltSeat => activeBolt == 2 ? mount : capSeats[activeBolt];
-        Transform BoltTray => activeBolt == 2 ? scrap : inTray[activeBolt];
+        void Unscrew(int index)
+        {
+            if ((looseBolts & (1<<index)) != 0)
+            {
+                CarryBolt(index,true);
+                return;
+            }
+            BeginBolt(index,true);
+        }
+
+        void CarryBolt(int index,bool outward)
+        {
+            Equip(Part.Driver);
+            carriedBolt = index;
+            carryingOut = outward;
+            held = BoltOf(index);
+            Lock = held;
+            ShowBoltGuide();
+            audioBank.At(VisitSound.Tweezer,held.position,.47f);
+        }
+
+        void StoreBolt()
+        {
+            int index = carriedBolt;
+            carriedBolt = -1;
+            ShowBoltGuide();
+            Move(held,TrayOf(index),.22f,0,.12f);
+            Lock = null;
+            if (index == 2)
+            {
+                hand.ReturnAll();
+                order.Diagnose();
+                Enter(JobStep.Fetch);
+                return;
+            }
+            removed |= 1<<index;
+            if (removed == 3)
+            {
+                hand.ReturnAll();
+                Enter(JobStep.LiftPlate);
+            }
+        }
+
+        void InstallBolt()
+        {
+            int index = carriedBolt;
+            carriedBolt = -1;
+            held = null;
+            ShowBoltGuide();
+            BeginBolt(index,false);
+        }
 
         void BeginBolt(int index, bool remove)
         {
@@ -140,42 +281,37 @@ namespace LastMinute
             boltTime = 0;
             tooth = 0;
             toolRoll = hand.Roll;
-            var bolt = Bolt;
+            var bolt = BoltOf(index);
             boltStart = bolt.position;
             boltRotation = bolt.rotation;
-            bolt.SetParent(remove ? BoltTray : BoltSeat,true);
+            bolt.SetParent(remove ? raisedSeats[index] : SocketOf(index),true);
             boltScale = bolt.localScale;
             Lock = bolt;
         }
 
         void AnimateBolt(float dt)
         {
-            const float contact = .15f, turnDuration = .64f, carryDuration = .43f;
+            const float contact = .15f, turnDuration = .64f, seatDuration = .26f;
             boltTime += dt;
             Equip(Part.Driver);
-            var bolt = Bolt;
-            var seat = BoltSeat;
-            var tray = BoltTray;
+            var bolt = BoltOf(activeBolt);
+            var seat = SocketOf(activeBolt);
             Lock = bolt;
-            float turnStart = removingBolt ? contact : contact+carryDuration;
-            float carryStart = removingBolt ? contact+turnDuration : contact;
-            float turning = Mathf.SmoothStep(0,1,(boltTime-turnStart)/turnDuration);
-            float carry = Mathf.SmoothStep(0,1,(boltTime-carryStart)/carryDuration);
-            var raised = seat.position+seat.up*.14f;
-
+            float approach = removingBolt ? 1 : Mathf.SmoothStep(0,1,boltTime/seatDuration);
+            float turning = Mathf.SmoothStep(0,1,(boltTime-(removingBolt ? contact : seatDuration))/turnDuration);
+            var raised = raisedSeats[activeBolt].position;
             if (removingBolt)
             {
-                var unseated = Vector3.Lerp(boltStart,raised,turning);
-                bolt.position = Vector3.Lerp(unseated,tray.position,carry)+Vector3.up*(.45f*Mathf.Sin(carry*Mathf.PI));
-                bolt.rotation = Quaternion.Slerp(boltRotation*Quaternion.Euler(0,-720*turning,0),tray.rotation,carry);
+                bolt.position = Vector3.Lerp(boltStart,raised,turning);
+                bolt.rotation = boltRotation*Quaternion.Euler(0,-720*turning,0);
             }
             else
             {
-                bolt.position = Vector3.Lerp(boltStart,raised,carry)+Vector3.up*(.45f*Mathf.Sin(carry*Mathf.PI));
+                bolt.position = Vector3.Lerp(boltStart,raised,approach)+Vector3.up*(.20f*Mathf.Sin(approach*Mathf.PI));
                 bolt.position = Vector3.Lerp(bolt.position,seat.position,turning);
-                bolt.rotation = Quaternion.Slerp(boltRotation,seat.rotation,carry)*Quaternion.Euler(0,720*turning,0);
+                bolt.rotation = Quaternion.Slerp(boltRotation,seat.rotation,approach)*Quaternion.Euler(0,720*turning,0);
             }
-            bolt.localScale = Vector3.Lerp(boltScale,Vector3.one,carry);
+            bolt.localScale = Vector3.Lerp(boltScale,Vector3.one,approach);
             hand.Roll = toolRoll+(removingBolt ? -720 : 720)*turning;
             int currentTooth = Mathf.FloorToInt(turning*5);
             if (currentTooth > tooth)
@@ -183,26 +319,28 @@ namespace LastMinute
                 tooth = currentTooth;
                 audioBank.At((tooth & 1)==0 ? VisitSound.Turn : VisitSound.TurnAlt,bolt.position,.83f);
             }
-            if (boltTime < contact+turnDuration+carryDuration) return;
+            if (turning < 1) return;
 
             bolt.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
             bolt.localScale = Vector3.one;
-            audioBank.At(removingBolt ? VisitSound.Tink : VisitSound.Lock,bolt.position,.8f);
             int index = activeBolt;
             activeBolt = -1;
             Lock = null;
-            if (index == 2)
+            if (removingBolt)
             {
-                hand.ReturnAll();
-                order.Diagnose();
-                Enter(JobStep.Fetch);
-                return;
+                looseBolts |= 1<<index;
+                CarryBolt(index,true);
             }
-            removed ^= 1 << index;
-            if (removed == 3 || removed == 0)
+            else
             {
-                hand.ReturnAll();
-                Enter(removingBolt ? JobStep.LiftPlate : JobStep.FaceUp);
+                audioBank.At(VisitSound.Lock,bolt.position,.8f);
+                removed &= ~(1<<index);
+                looseBolts &= ~(1<<index);
+                if (removed == 0)
+                {
+                    hand.ReturnAll();
+                    Enter(JobStep.FaceUp);
+                }
             }
         }
     }

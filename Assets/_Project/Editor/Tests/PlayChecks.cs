@@ -14,7 +14,7 @@ namespace LastMinute.EditorBuild
         static int exitStatus;
         static bool errors;
 
-        [MenuItem("Tools/The Last Minute/Tests/Visitor shift")]
+        [MenuItem("Tools/Clock Work/Tests/Visitor shift")]
         public static void PlayChecks()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

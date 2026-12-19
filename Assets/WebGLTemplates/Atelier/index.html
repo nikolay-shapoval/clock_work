@@ -37,7 +37,7 @@
 </head>
 <body>
   <canvas id="unity-canvas" tabindex="0" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}"
-          aria-label="The Last Minute. Use touch, mouse or gamepad. Pause with the pause icon, Escape or Start."></canvas>
+          aria-label="CLOCK WORK. Use touch, mouse or gamepad. Pause with the pause icon, Escape or Start."></canvas>
   <div id="lobby" role="status">
     <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
       <circle cx="50" cy="10" r="8"/><path stroke-width="4" d="M44 14h12"/>
@@ -47,7 +47,7 @@
       <path id="hand" d="M50 64V29" stroke="#c27151"/>
       <circle cx="50" cy="56" r="2.6" fill="#d8b378"/>
     </svg>
-    <h1>The Last Minute</h1>
+    <h1>CLOCK WORK</h1>
     <div id="track"><div id="progress"></div></div>
     <p id="status">Opening the workshop…</p>
   </div>
@@ -59,9 +59,9 @@
     const russian = /^ru([-_]|$)/i.test(navigator.language);
     if (russian) {
       document.documentElement.lang = "ru";
-      document.querySelector("h1").textContent = "Последняя минута";
+      document.querySelector("h1").textContent = "CLOCK WORK";
       statusText.textContent = "Открываем мастерскую…";
-      canvas.setAttribute("aria-label", "Последняя минута. Управление касанием, мышью или геймпадом. Пауза по значку, Escape или Start.");
+      canvas.setAttribute("aria-label", "CLOCK WORK. Управление касанием, мышью или геймпадом. Пауза по значку, Escape или Start.");
     }
     canvas.addEventListener("contextmenu", e => e.preventDefault());
     canvas.addEventListener("wheel", e => e.preventDefault(), {passive:false});

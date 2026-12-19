@@ -12,6 +12,7 @@ namespace LastMinute
         public Slider volume, sensitivity;
         public TextMeshProUGUI duration;
         public GameObject creditPanel, results;
+        public Button[] ContactLinks { get; private set; }
         public LanguageSelector language;
         RectTransform sliderFocus;
         string time;
@@ -33,6 +34,7 @@ namespace LastMinute
             sensitivity.onValueChanged.AddListener(game.SetSensitivity);
             credits.onClick.AddListener(() => ShowCredits(true));
             closeCredits.onClick.AddListener(() => ShowCredits(false));
+            CreateContactLinks();
             ShowCredits(false);
             opening.alpha = end.alpha = 0;
         }
@@ -41,6 +43,54 @@ namespace LastMinute
         {
             results.SetActive(!show);
             creditPanel.SetActive(show);
+            if (show) closeCredits.Select();
+        }
+
+        void CreateContactLinks()
+        {
+            var font = creditPanel.transform.Find("Line two").GetComponent<TMP_Text>().font;
+            ContactLinks = new[]
+            {
+                Contact("linkedin.com/in/nickolay-shapoval-60a272b2/",
+                    "https://www.linkedin.com/in/nickolay-shapoval-60a272b2/",-34,font),
+                Contact("Telegram  @nickolashapoval","https://t.me/nickolashapoval",-79,font),
+                Contact("duh-jent@throughdecay.com","mailto:duh-jent@throughdecay.com",-124,font)
+            };
+        }
+
+        Button Contact(string caption,string url,float y,TMP_FontAsset font)
+        {
+            var link = new GameObject(caption,typeof(RectTransform),typeof(CanvasRenderer),typeof(Image),typeof(Button));
+            var area = (RectTransform)link.transform;
+            area.SetParent(creditPanel.transform,false);
+            area.sizeDelta = new Vector2(620,43);
+            area.anchoredPosition = new Vector2(0,y);
+            var background = link.GetComponent<Image>();
+            var button = link.GetComponent<Button>();
+            button.targetGraphic = background;
+            var colours = button.colors;
+            colours.normalColor = new Color(1,.73f,.33f,0);
+            colours.highlightedColor = new Color(1,.73f,.33f,.14f);
+            colours.pressedColor = new Color(1,.73f,.33f,.25f);
+            colours.selectedColor = colours.highlightedColor;
+            button.colors = colours;
+
+            var text = new GameObject("Address",typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            var rect = text.rectTransform;
+            rect.SetParent(area,false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(12,0);
+            rect.offsetMax = new Vector2(-12,0);
+            text.text = caption;
+            text.font = font;
+            text.fontSize = 21;
+            text.color = new Color(.93f,.77f,.48f);
+            text.alignment = TextAlignmentOptions.Center;
+            text.fontStyle = FontStyles.Underline;
+            text.raycastTarget = false;
+            button.onClick.AddListener(() => Application.OpenURL(url));
+            return button;
         }
 
         // A 14-pixel slider thumb alone barely changes colour when selected.

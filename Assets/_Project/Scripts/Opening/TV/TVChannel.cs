@@ -5,7 +5,7 @@ namespace LastMinute
     // Keep the first three values stable for existing channel assets.
     public enum Reception { Good, Weak, VeryWeak, SevereInterference, NearLoss }
 
-    [CreateAssetMenu(menuName = "The Last Minute/TV Channel")]
+    [CreateAssetMenu(menuName = "Clock Work/TV Channel")]
     public sealed class TVChannel : ScriptableObject
     {
         public string station;

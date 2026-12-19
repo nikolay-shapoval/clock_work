@@ -1,4 +1,4 @@
-# Проверки The Last Minute
+# Проверки CLOCK WORK
 
 Unity **6000.5.4f1** · URP **17.5.0** · Windows x64 · GeForce RTX 3060 · 18–19 декабря 2026 года
 
@@ -18,7 +18,7 @@ Unity **6000.5.4f1** · URP **17.5.0** · Windows x64 · GeForce RTX 3060 · 18�
 
 ## Как повторить проверки
 
-Откройте [Workshop.unity](../Assets/_Project/Scenes/Workshop.unity). В Unity выберите **Tools → The Last Minute → Tests**.
+Откройте [Workshop.unity](../Assets/_Project/Scenes/Workshop.unity). В Unity выберите **Tools → Clock Work → Tests**.
 
 | Команда | Что проверяет |
 |---|---|

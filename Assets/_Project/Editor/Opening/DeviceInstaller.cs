@@ -7,7 +7,7 @@ namespace LastMinute.EditorBuild
 {
     public static partial class WorkshopProject
     {
-        [MenuItem("Tools/The Last Minute/Refresh TV badge",false,4)]
+        [MenuItem("Tools/Clock Work/Refresh TV badge",false,4)]
         public static void RefreshTVBadge()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
@@ -24,7 +24,7 @@ namespace LastMinute.EditorBuild
             Validate();
         }
 
-        [MenuItem("Tools/The Last Minute/Refresh workshop controls",false,3)]
+        [MenuItem("Tools/Clock Work/Refresh workshop controls",false,3)]
         public static void RefreshDevices()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;

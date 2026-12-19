@@ -167,17 +167,17 @@ namespace LastMinute.EditorBuild
 
             menu.veil = Shade(root,"Curtain","0D0C0A");
             menu.opening = Stretch(root,"Overture").gameObject.AddComponent<CanvasGroup>();
-            Text(menu.opening.transform,"Title","THE LAST MINUTE",roman,55,0,10,"FBE4B3",10);
+            Text(menu.opening.transform,"Title","CLOCK WORK",roman,55,0,10,"FBE4B3",10);
             Accent(Rect(menu.opening.transform,"Fleuron",307,12,0,-43),Motif.Divider,"DCB479");
             menu.title = Shade(root,"Title","0D0C0AF3");
             Ornament(menu.title.transform,192,-21);
-            Text(menu.title.transform,"Title","THE LAST MINUTE",roman,66,0,45,"FBE4B3",10);
+            Text(menu.title.transform,"Title","CLOCK WORK",roman,66,0,45,"FBE4B3",10);
             menu.begin = MenuButton(menu.title.transform,"Take a seat",-105);
 
             menu.pause = Shade(root,"Pause","100D0BEB");
             Ornament(menu.pause.transform,0,185);
             var pause = menu.pause.transform;
-            Text(pause,"Title","THE LAST MINUTE",roman,46,0,237,"FBE4B3",7);
+            Text(pause,"Title","CLOCK WORK",roman,46,0,237,"FBE4B3",7);
             menu.resume = MenuButton(pause,"Resume",128);
             menu.volume = Setting(pause,"VOLUME",36,0,1);
             menu.sensitivity = Setting(pause,"SENSITIVITY",-10,.45f,2);
@@ -196,10 +196,10 @@ namespace LastMinute.EditorBuild
             var credits = Stretch(menu.end.transform,"Colophon");
             menu.creditPanel = credits.gameObject;
             Ornament(credits,0,134);
-            Text(credits,"Title","THE LAST MINUTE",roman,45,0,188,"FFE7AD",8);
-            Text(credits,"Line one","A watchmaking miniature",roman,32,0,88);
-            Text(credits,"Line two","Design, modelling and programming made with Codex in Unity 6",sans,22,0,26);
-            Text(credits,"Fonts","EB Garamond    ·    Marck Script    ·    Alegreya Sans",sans,21,0,-69,"D6AD74");
+            Text(credits,"Title","CLOCK WORK",roman,45,0,188,"FFE7AD",8);
+            Text(credits,"Line one","Created by Nikolay Shapoval",roman,32,0,88);
+            Text(credits,"Line two","for Mandragora",sans,22,0,26);
+
             menu.closeCredits = MenuButton(credits,"Back",-192);
 
             menu.language = Languages(root);

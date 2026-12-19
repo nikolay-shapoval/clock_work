@@ -13,7 +13,7 @@ namespace LastMinute.EditorBuild
     {
         const string ShiftPath = Root + "/Prefabs/Environment/Watch orders.prefab";
 
-        [MenuItem("Tools/The Last Minute/Update visitor shift only",false,3)]
+        [MenuItem("Tools/Clock Work/Update visitor shift only",false,3)]
         public static void InstallShift()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

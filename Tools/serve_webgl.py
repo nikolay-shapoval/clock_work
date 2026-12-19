@@ -1,4 +1,4 @@
-"""Local, standard-library WebGL preview for The Last Minute."""
+"""Local, standard-library WebGL preview for CLOCK WORK."""
 
 import argparse
 import functools
@@ -167,7 +167,7 @@ def main():
         server = ThreadingHTTPServer((host, 0), handler)
     url = f"http://{host}:{server.server_port}/"
     with server:
-        print("The Last Minute  " + url, flush=True)
+        print("CLOCK WORK  " + url, flush=True)
         if args.check:
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()

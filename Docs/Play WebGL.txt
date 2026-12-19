@@ -1,4 +1,4 @@
-ПОСЛЕДНЯЯ МИНУТА    ·    THE LAST MINUTE
+CLOCK WORK
 WebGL 2    /    RU    EN
 
 Распакуйте архив. Нужен Python 3.9 или новее.

@@ -26,7 +26,7 @@ def files_in(directory):
 
 
 def archive(name, entries):
-    target = OUTPUT / f"The-Last-Minute-{name}.zip"
+    target = OUTPUT / f"Clock-Work-{name}.zip"
     temporary = target.with_suffix(".zip.tmp")
     with ZipFile(temporary, "w", compression=ZIP_DEFLATED, compresslevel=6) as package:
         for file, relative in entries:
@@ -66,7 +66,7 @@ def player(web):
         yield ROOT / "Play WebGL.cmd", "Play WebGL.cmd"
         yield ROOT / "Play Mobile.cmd", "Play Mobile.cmd"
     else:
-        for name in ("The Last Minute.exe", "UnityPlayer.dll", "The Last Minute_Data/level0"):
+        for name in ("Clock Work.exe", "UnityPlayer.dll", "Clock Work_Data/level0"):
             if not (folder / name).is_file():
                 sys.exit(f"Build the Windows player first. Missing {name}")
     licenses = folder / "Licenses"

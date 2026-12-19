@@ -1,6 +1,8 @@
-# The Last Minute
+# CLOCK WORK
 
 **[Play in your browser](https://nikolay-shapoval.github.io/clock_work/)** · [Русская инструкция](README.md) · [Verification log in Russian](Docs/TESTS.md)
+
+Created by Nikolay Shapoval for Mandragora. [LinkedIn](https://www.linkedin.com/in/nickolay-shapoval-60a272b2/) · [Telegram](https://t.me/nickolashapoval) · [duh-jent@throughdecay.com](mailto:duh-jent@throughdecay.com)
 
 Friday, 19 December 2003. You are at Armen’s watch bench in Gyumri. Blowing snow silhouettes the visitors outside the service window. All five customers visit during the current testing shift. One might knock while you still have a screwdriver in your hand. Finish what you’re doing. They’ll wait.
 
@@ -12,7 +14,7 @@ A gesture unlocks sound in the browser. The pause menu controls master volume. T
 
 Each visitor has a different knock. Opening the hatch brings in the wind and footsteps in snow. During calibration the wall clock quietens so that you can hear the watch on the mat. Dialogue is subtitled without voice acting.
 
-- **Windows x64** — Launch `Builds/Windows/The Last Minute.exe`. Keep its data folder and libraries with it.
+- **Windows x64** — Launch `Builds/Windows/Clock Work.exe`. Keep its data folder and libraries with it.
 - **Browser** — Run `Play WebGL.cmd` or `python3 Tools/serve_webgl.py` with Python 3.9 or newer and a WebGL 2 browser. Leave the terminal open during play. The server listens on the local machine and opens a browser tab, usually at [127.0.0.1:1927](http://127.0.0.1:1927/).
 - **Phone or tablet** — Open the hosted WebGL player. For a home preview, put your computer and phone on the same trusted Wi-Fi network. Run [Play Mobile.cmd](Play%20Mobile.cmd) or `python3 Tools/serve_webgl.py --lan` on the computer and open the printed URL on your phone. To choose another adapter, pass its private IPv4 address after `--lan`. Stop with Ctrl+C. Standard Play WebGL listens on the computer only.
 - **Unity** — Open the project folder in Unity 6 **6000.5.4f1**, let the initial package import finish, then press **Play**. [Workshop.unity](Assets/_Project/Scenes/Workshop.unity) is already assembled and set as the play mode start scene. Source and built players are available as separate archives.
@@ -77,7 +79,7 @@ Tap an object and its destination. Hold on a screw, the winding socket or a moun
 <summary>Repair tips</summary>
 
 - **Nina Pavlovna · 50 rubles.** Use the tweezers to remove the jammed spring bar. Take a new bar from Springs, fit it into the strap loop and move the strap up to the lugs. Click the gauge as the moving mark crosses the centre.
-- **Gia · 100 rubles.** Flip the digital watch. Remove both back screws, the plate and the stripped battery clamp screw. Fit the short replacement from Screws and press it five times. Refit the plate and its two screws, then turn the watch face up.
+- **Gia · 100 rubles.** Flip the digital watch. Unscrew each back screw and click the highlighted tray seat to set it down. Remove the plate, unscrew the stripped battery clamp screw and put it in the tray. Fit the short replacement from Screws and press it five times. Refit the plate, pick each screw up from the tray and click its matching hole. Turn the watch face up.
 - **Seda · 200 rubles.** Lift the bezel and cracked crystal. Turn the crown to find the jam, then remove the bent hand. Install a replacement from Hands and turn the crown past six. Fit a new crystal from Crystals. Return the bezel and press four times, alternating sides.
 - **Astafiy · 100 rubles.** Turn the alarm clock over. Replace the broken winder with the one from Keys. Use the winding key to wind the bell. Tap three times in time with the hammer, turn the clock over, then click the crown to set the alarm to 6:40.
 - **Gagik · 150 rubles.** Open the latch. The magnifier is optional. Hold the screwdriver on each retaining screw and transfer both to the tray. Use the tweezers to lift the bridge and remove the damaged wheel. Take a replacement from Axles. Hold it over the spindle to align it, then do the same for the bridge. Return and tighten the screws. Hold the winding key on the arbor, release in the green band and use the same screwdriver to slide the regulator sideways. Wait for a steady beat, close the cover. Circular turns also work for the screws and key.
@@ -98,12 +100,12 @@ The first knock comes after 5–8 seconds. Visits during repairs occur after 18�
 
 ## Rebuild
 
-Use **Tools → The Last Minute** in Unity. **Update visitor shift only** rebuilds the order prefab, reconnects it to the workshop and restores profiles from [VisitorProfiles.cs](Assets/_Project/Editor/Shift/VisitorProfiles.cs). It keeps Orders and Seed. **Update opening only** refreshes the opening prefab and reconnects it to the existing workshop. Channel edits need no generation step. **Generate Project** recreates the procedural art, prefabs, scene and references. Save any hand edits to generated assets separately before using it. **Build Windows** produces the x64 player in `Builds/Windows`. **Build WebGL** needs the matching Web Build Support module and outputs `Builds/WebGL`. The [Web build profile](Assets/_Project/Settings/The%20Last%20Minute%20-%20Web.asset) targets Workshop.
+Use **Tools → Clock Work** in Unity. **Update visitor shift only** rebuilds the order prefab, reconnects it to the workshop and restores profiles from [VisitorProfiles.cs](Assets/_Project/Editor/Shift/VisitorProfiles.cs). It keeps Orders and Seed. **Update opening only** refreshes the opening prefab and reconnects it to the existing workshop. Channel edits need no generation step. **Generate Project** recreates the procedural art, prefabs, scene and references. Save any hand edits to generated assets separately before using it. **Build Windows** produces the x64 player in `Builds/Windows`. **Build WebGL** needs the matching Web Build Support module and outputs `Builds/WebGL`. The [Web build profile](Assets/_Project/Settings/The%20Last%20Minute%20-%20Web.asset) targets Workshop.
 
 You can also run **Build WebGL.cmd** on Windows or `python3 Tools/build_webgl.py` from the project. The script builds a temporary copy of the saved files so the working editor can stay open. It locates Unity in standard install folders or in `%LOCALAPPDATA%\LastMinute600054\Editor` on this machine. Use `--unity` to select another installation or set `UNITY_EDITOR`. The Windows log is `%LOCALAPPDATA%\TheLastMinute\WebGL.log`. Use `--check` with either Python script to verify editor discovery or validate a built player over HTTP.
 
 For hosting, serve the contents of `Builds/WebGL` over HTTP or HTTPS with `Content-Encoding: gzip` on the `.unityweb` files. Set the MIME types to `application/wasm` for `.wasm.unityweb`, `application/javascript` for `.js.unityweb` and `application/octet-stream` for `.data.unityweb`. The player includes a decompression fallback.
 
-**Tools → The Last Minute → Tests** runs scene validation, scheduling checks, repair logic tests and a five-customer Play Mode walkthrough. The [gameplay scripts](Assets/_Project/Scripts), [procedural builders](Assets/_Project/Editor), [translations](Assets/_Project/Scripts/Localization/WorkshopLanguage.cs) and [font licences](Assets/_Project/Fonts) ship with the project. The workshop models were made for this game. The seven television programmes use supplied recordings.
+**Tools → Clock Work → Tests** runs scene validation, scheduling checks, repair logic tests and a five-customer Play Mode walkthrough. The [gameplay scripts](Assets/_Project/Scripts), [procedural builders](Assets/_Project/Editor), [translations](Assets/_Project/Scripts/Localization/WorkshopLanguage.cs) and [font licences](Assets/_Project/Fonts) ship with the project. The workshop models were made for this game. The seven television programmes use supplied recordings.
 
 The [sound cue sheet](Docs/AudioSources.csv) lists the source recordings from Boom and Sonniss, excerpts and layers for each effect. Replace a [processed WAV](Assets/_Project/Audio/Opening) in place, keeping its filename and adjacent `.meta` file.

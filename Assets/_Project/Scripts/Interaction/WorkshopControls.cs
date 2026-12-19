@@ -21,7 +21,7 @@ namespace LastMinute
         public Vector2 Position => point;
         readonly GameManager game;
         readonly TouchNavigation nav;
-        readonly Selectable[] pauseItems, results;
+        readonly Selectable[] pauseItems, results, creditItems;
         Vector2 point;
         float distance, ignoreMouse, nextMenuMove, nextZoom, intent;
         Vector2 contact;
@@ -38,6 +38,7 @@ namespace LastMinute
             var ui = game.ui;
             pauseItems = new Selectable[] { ui.resume,ui.volume,ui.sensitivity,ui.restart,ui.back };
             results = new Selectable[] { ui.playAgain,ui.credits };
+            creditItems = new Selectable[] { ui.ContactLinks[0],ui.ContactLinks[1],ui.ContactLinks[2],ui.closeCredits };
             point = new Vector2(Screen.width*.5f,Screen.height*.5f);
             Use(Application.isMobilePlatform ? Device.Touch : Device.Mouse);
             game.SessionChanged += ResetMenu;
@@ -215,14 +216,15 @@ namespace LastMinute
                 if (submit) ui.begin.onClick.Invoke();
                 return;
             }
-            if (game.State == Session.Finished && ui.creditPanel.activeSelf)
+            bool creditsOpen = game.State == Session.Finished && ui.creditPanel.activeSelf;
+            if (creditsOpen && cancel)
             {
-                if (submit || cancel) ui.closeCredits.onClick.Invoke();
+                ui.closeCredits.onClick.Invoke();
                 return;
             }
             var eventSystem = EventSystem.current;
             if (!eventSystem) return;
-            var items = game.State == Session.Paused ? pauseItems : results;
+            var items = game.State == Session.Paused ? pauseItems : creditsOpen ? creditItems : results;
             int index = 0;
             for (int i=0;i<items.Length;i++)
                 if (items[i].gameObject == eventSystem.currentSelectedGameObject) { index = i; break; }

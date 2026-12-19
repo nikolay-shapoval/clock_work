@@ -50,6 +50,8 @@ namespace LastMinute
             if (id == Part.Handle) return opening.Waiting && DeskView;
             if (id == Part.Pen || id == Part.Ledger || Box(id) || DrawerFace(id)) return DeskView && !HandsFull;
             if (Storage.Pocket) return false; // The original repair owns all remaining hits.
+            if (id == Part.Tray) return Kit && Kit.Accepts(id);
+            if (Kit && Kit.Holding && WorkshopText.Tool(id)) return false;
             if (id >= Part.Workpiece)
             {
                 if (!Kit || Kit.Locked) return false;
@@ -97,6 +99,7 @@ namespace LastMinute
                 // a scrape or screw gesture. Only a carried part needs right-drag rotation.
                 if (hand.Tool != Part.None && hand.Payload == Part.None && (!Kit || !Kit.Holding))
                 {
+                    if (Kit is DigitalRepair digital) digital.Suspend();
                     repair.Cancel();
                     usedBack = !input.RightUp;
                     return true;

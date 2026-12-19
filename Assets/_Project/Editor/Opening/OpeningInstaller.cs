@@ -15,7 +15,7 @@ namespace LastMinute.EditorBuild
 
         // Edit the installed scene in place. The desk, movement, tools, lighting,
         // UI, collider bindings and their mesh catalogue are never regenerated.
-        [MenuItem("Tools/The Last Minute/Update opening only",false,2)]
+        [MenuItem("Tools/Clock Work/Update opening only",false,2)]
         public static void InstallOpening()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

@@ -39,7 +39,7 @@ namespace LastMinute
         float fraction, duration, spin, moveArc;
         bool turning;
         VisitSound contact;
-        public void Initialize(GameManager game)
+        public virtual void Initialize(GameManager game)
         {
             hand = game.repair.hand;
             scene = game.repair.scene;
@@ -109,7 +109,7 @@ namespace LastMinute
             audioBank.Play(VisitSound.SpringPin,.52f);
         }
 
-        public void PutBack()
+        public virtual void PutBack()
         {
             if (!held) return;
             Enter(held == crystal ? JobStep.TakeGlass : JobStep.TakeSpare);
@@ -216,7 +216,7 @@ namespace LastMinute
             if (!input.Down || Locked || Done) return;
             if (target == Part.Workpiece && (StepId == JobStep.Inspect || rig.Mode != ViewMode.Work))
                 Examine();
-            else if (target >= Part.Workpiece && Accepts(target)) Click(target);
+            else if ((target >= Part.Workpiece || target == Part.Tray) && Accepts(target)) Click(target);
         }
     }
 }

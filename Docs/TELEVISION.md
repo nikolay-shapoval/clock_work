@@ -22,7 +22,7 @@
 
 ## Настройка в Unity
 
-1. Откройте [Settings/Television](../Assets/_Project/Settings/Television). Измените существующий ресурс или создайте новый через **Create → The Last Minute → TV Channel**.
+1. Откройте [Settings/Television](../Assets/_Project/Settings/Television). Измените существующий ресурс или создайте новый через **Create → Clock Work → TV Channel**.
 2. Укажите название в **Station**, прямую ссылку HTTPS в **Stream Url** и, по желанию, логотип в **Logo**. Ссылки на страницы сайтов, iframe, YouTube, защищённые и требующие авторизации потоки приёмник не открывает. Для локальной проверки разрешён HTTP на loopback.
 3. Укажите путь относительно `Assets/StreamingAssets` в **Fallback Video**, например `Television/News.mp4`. Имя файла чувствительно к регистру на многих серверах. **Fallback Title** задаёт отдельную подпись для местного ролика. При отсутствии обоих источников остаются помехи.
 4. **Browser Only** ограничивает сетевое воспроизведение веб-версией. В редакторе и настольной сборке такой канал сразу включает местный ролик. Для совместимого прямого MP4 снимите этот флажок. **Prefer Media Source** выбирает в HLS один вариант с низким битрейтом. Снимите его для воспроизведения через встроенную поддержку HLS, если она доступна. Для обычного MP4 оставьте флажок снятым.
@@ -41,7 +41,7 @@
 
 ## Channel setup
 
-Open [Settings/Television](../Assets/_Project/Settings/Television) to edit a slot. To add one, create a **The Last Minute → TV Channel** asset and append it to **At the counter → Electron 51 → TV Controller → Channels**. The first index is zero. Save, then restart Play Mode or rebuild the player.
+Open [Settings/Television](../Assets/_Project/Settings/Television) to edit a slot. To add one, create a **Clock Work → TV Channel** asset and append it to **At the counter → Electron 51 → TV Controller → Channels**. The first index is zero. Save, then restart Play Mode or rebuild the player.
 
 Use a direct public HTTPS media URL with permission for your use and browser CORS access. **Browser Only** selects local playback on desktop. **Prefer Media Source** selects one low-bandwidth H.264/AAC rendition of clear live HLS. The adapter handles CMAF and can repackage one programme of AVC and ADTS AAC-LC from MPEG-TS in memory. Leave the switch off for ordinary MP4 or to prefer native HLS where available. Enter the fallback path relative to `Assets/StreamingAssets`. A blank URL always works with a local programme. Leaving both sources empty produces snow.
 

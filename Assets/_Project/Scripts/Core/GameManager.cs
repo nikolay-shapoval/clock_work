@@ -43,7 +43,7 @@ namespace LastMinute
             Application.targetFrameRate = 60;
             if (!shift || !opening || !repair || !ui || !ui.language || !repair.watch || !repair.scene || !repair.hints || !repair.cameraRig)
             {
-                Debug.LogError("Workshop references are missing. Run Tools > The Last Minute > Generate Project.");
+                Debug.LogError("Workshop references are missing. Run Tools > Clock Work > Generate Project.");
                 enabled = false;
                 return;
             }
