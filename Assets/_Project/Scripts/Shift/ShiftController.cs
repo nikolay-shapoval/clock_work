@@ -7,7 +7,7 @@ namespace LastMinute
     /// active repair or the desk. A knock is a background event, never a camera cut.</summary>
     public sealed partial class ShiftController : MonoBehaviour
     {
-        [Range(3,5)] public int orders = 5;
+        [Range(3,5)] public int orders = 3;
         [Tooltip("0 = random. Use a fixed non-zero seed to repeat a shift in the editor.")]
         public int seed;
         public CustomerProfile[] profiles;

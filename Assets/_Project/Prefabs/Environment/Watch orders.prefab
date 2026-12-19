@@ -20023,7 +20023,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c207ce739658ae90dbf5095c9b0288e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LastMinute.ShiftController
-  orders: 5
+  orders: 3
   seed: 0
   profiles:
   - client: 0

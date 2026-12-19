@@ -40,7 +40,7 @@ namespace LastMinute.EditorBuild
             var world = owner.repair.scene;
             var opening = owner.opening;
             var existing = owner.shift;
-            int orders = existing ? existing.orders : 5;
+            int orders = existing ? existing.orders : 3;
             int seed = existing ? existing.seed : 0;
             if (existing) Object.DestroyImmediate(existing.gameObject);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ShiftPath);

@@ -4,7 +4,7 @@
 
 Created by Nikolay Shapoval for Mandragora. [LinkedIn](https://www.linkedin.com/in/nickolay-shapoval-60a272b2/) · [Telegram](https://t.me/nickolashapoval) · [duh-jent@throughdecay.com](mailto:duh-jent@throughdecay.com)
 
-Friday, 19 December 2003. You are at Armen’s watch bench in Gyumri. Blowing snow silhouettes the visitors outside the service window. All five customers visit during the current testing shift. One might knock while you still have a screwdriver in your hand. Finish what you’re doing. They’ll wait.
+Friday, 19 December 2003. You are at Armen’s watch bench in Gyumri. Blowing snow silhouettes the visitors outside the service window. Each shift normally includes three of the five possible customers. One might knock while you still have a screwdriver in your hand. Finish what you’re doing. They’ll wait.
 
 ![A visitor at the window](Docs/Images/visitor.png)
 
@@ -88,7 +88,7 @@ Tap an object and its destination. Hold on a screw, the winding socket or a moun
 
 ## Choosing a shift
 
-In [Workshop](Assets/_Project/Scenes/Workshop.unity) select **Watch orders → Shift Controller**. **Orders** ranges from 3 to 5. All five visitors come on a full shift. **Profiles** holds dialogue, prices, models, spare parts and gesture settings. **Seed** defaults to 0 for a shuffled lineup and a different first caller where possible. Set these values before pressing Play to repeat a sequence.
+In [Workshop](Assets/_Project/Scenes/Workshop.unity) select **Watch orders → Shift Controller**. **Orders** ranges from 3 to 5. The default shift has three visitors; select five for a longer testing session. **Profiles** holds dialogue, prices, models, spare parts and gesture settings. **Seed** defaults to 0 for a shuffled lineup and a different first caller where possible. Set these values before pressing Play to repeat a sequence.
 
 | Orders | Seed | First arrivals |
 |---|---|---|
