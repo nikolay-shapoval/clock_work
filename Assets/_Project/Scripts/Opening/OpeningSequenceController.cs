@@ -71,7 +71,7 @@ namespace LastMinute
             repair.Coffee.Initialize(sound);
             repair.Scratches.Initialize(sound);
             delivery.Initialize(scene);
-            stop.Initialize(scene,sound);
+            stop.Initialize(scene,sound,hints);
             repair.cameraRig.To(ViewMode.Room);
             repair.cameraRig.Step(4,RepairStage.Examine,false,false);
         }
@@ -321,7 +321,7 @@ namespace LastMinute
                     break;
             }
 
-            if (Catching) stop.FrameCatch(age,dt,input.Position,Focus == Part.Watch);
+            if (Catching) stop.FrameCatch(age,Focus == Part.Watch);
             float aim = Stage == VisitStage.Windup || Stage == VisitStage.Flight || Catching ? 1 :
                 Stage == VisitStage.Reaction ? 1-Mathf.SmoothStep(0,1,age/1.35f) :
                 Stage == VisitStage.Leaving ? 0 : .08f;

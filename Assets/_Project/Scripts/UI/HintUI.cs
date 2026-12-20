@@ -20,8 +20,11 @@ namespace LastMinute
         Line local;
         bool compact;
         float messageWidth, slideLift;
-        Sprite slideRight, slideLeft, steadyScale, needle, beat, socket;
+        Sprite slideRight, slideLeft, steadyScale, needle, beat, socket, tapIcon;
         Image sliderNeedle;
+        Image tap;
+        Vector3 dialScale;
+        bool catchCursor;
         RectTransform sliderSettle;
         readonly Image[] beatMarks = new Image[CalibrationController.RequiredBeats];
         public bool ShowingSlide => sliderNeedle && sliderNeedle.gameObject.activeSelf;
@@ -65,6 +68,10 @@ namespace LastMinute
                     rect.anchoredPosition = Vector2.zero;
                 }
                 sliderSettle.gameObject.SetActive(false);
+                dialScale = dial.transform.localScale;
+                tapIcon = GestureGraphics.Tap();
+                tap = Marker(dial.transform,"Tap watch",tapIcon);
+                tap.gameObject.SetActive(false);
             }
             WorkshopLanguage.Changed += Refresh;
             Refresh();
@@ -83,7 +90,7 @@ namespace LastMinute
 
         void OnDestroy()
         {
-            foreach (var sprite in new[] { slideRight, slideLeft, steadyScale, needle, beat, socket })
+            foreach (var sprite in new[] { slideRight, slideLeft, steadyScale, needle, beat, socket, tapIcon })
             {
                 if (!sprite) continue;
                 Destroy(sprite.texture);
@@ -145,6 +152,12 @@ namespace LastMinute
                 icon == PointerIcon.Valid ? mint : icon == PointerIcon.Invalid ? red : cream;
             bool sliding = icon == PointerIcon.Slide && balance != null;
             cursor.rectTransform.localScale = Vector3.one*(icon == PointerIcon.Slide ? 3.25f : 1);
+            if (catchCursor && icon == PointerIcon.Valid)
+            {
+                cursor.sprite = tapIcon;
+                cursor.color = Color.white;
+                mouse += new Vector2(7,-20)*(cursor.rectTransform.rect.width/64f*canvas.scaleFactor);
+            }
             if (sliderNeedle.gameObject.activeSelf != sliding) sliderNeedle.gameObject.SetActive(sliding);
             bool settling = sliding && balance.InTune;
             if (sliderSettle.gameObject.activeSelf != settling) sliderSettle.gameObject.SetActive(settling);
@@ -199,6 +212,28 @@ namespace LastMinute
         }
 
         public void HideGuide() => dial.alpha = 0;
+
+        public void CatchGuide(Vector2 centre, float radius, float remaining, bool aimed)
+        {
+            float scale = Mathf.Clamp(radius/(70*Mathf.Max(.1f,canvas.scaleFactor)),.8f,3.8f);
+            dial.transform.localScale = dialScale*scale;
+            TurnGuide(centre,remaining,true,null,false);
+            arc.color = aimed ? mint : cream;
+            catchCursor = aimed;
+            // Inside the existing click target. On approach the real cursor
+            // takes over, so the watch never shows two pointing hands.
+            if (tap.gameObject.activeSelf == aimed) tap.gameObject.SetActive(!aimed);
+            tap.rectTransform.sizeDelta = Vector2.one*(42/scale);
+            tap.rectTransform.anchoredPosition = new Vector2(24,-46);
+        }
+
+        public void EndCatchGuide()
+        {
+            catchCursor = false;
+            tap.gameObject.SetActive(false);
+            dial.transform.localScale = dialScale;
+            HideGuide();
+        }
 
         public void AvoidCameraButton(bool visible)
         {

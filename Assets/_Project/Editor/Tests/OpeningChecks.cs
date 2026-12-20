@@ -24,37 +24,49 @@ namespace LastMinute.EditorBuild
                 var hand = Intro.visitor.toss.wrist.position;
                 float snow = Shift.winter.Elapsed;
                 float tv = Intro.television.SignalTime;
+                var hud = Sequence.hints;
+                var tap = hud.dial.transform.Find("Tap watch").gameObject;
+                Check(tap.activeSelf && !hud.turnPlate.gameObject.activeSelf && hud.dial.alpha==1,
+                    "Missing tap icon or unexpected text at the catch");
                 Shot("StillStart");
-                Step(Vector2.one*6);
-                Rest(.26f);
-                var beat = Shader.GetGlobalVector("_TLMCatchBeat");
-                Check(beat.y>.05f && beat.z==0,"Catch pulse or initial aim");
-                Check(Vector3.Distance(start,Rig.transform.position)>.25f && watch.minimumRadius>initial,
-                    "Lens and click radius failed to advance together");
-                Shot("StillEarly");
-                Rest(.54f);
-                Shot("StillMiddle");
-                if (!miss)
+                int frames = 0;
+                while (Intro.Catching && frames*Dt < 3.2f)
                 {
-                    Step(centre);
-                    Rest(.19f);
-                    var locked = Shader.GetGlobalVector("_TLMCatchBeat");
-                    Check(locked.z>.98f && Shift.Focus==Part.Watch,"No catch approach feedback");
-                    Shot("StillLocked");
-                    var eye = Rig.transform.position;
-                    Escape(); Rest(3.2f); Escape();
-                    Check(eye==Rig.transform.position && locked==Shader.GetGlobalVector("_TLMCatchBeat"),
-                        "Pause advanced the player's view or heartbeat");
+                    bool aim = !miss && frames*Dt >= 1.2f;
+                    bool press = miss ? frames == 16 : frames*Dt >= 2.87f;
+                    Vector2 point = aim ? centre+Vector2.right*(initial*.72f*InteractionManager.UIScale) : Vector2.one*6;
+                    Step(point,press,press);
+                    frames++;
+                    if (!Intro.Catching) break;
+                    Check(Shift.winter.Elapsed==snow && Intro.television.Suspended &&
+                        Intro.television.SignalTime==tv && watch.transform.position==pose &&
+                        hand==Intro.visitor.toss.wrist.position,"The frozen workshop advanced");
+                    Check(Vector2.Distance(centre,At(Part.Watch))<1 && watch.minimumRadius<=initial*1.04f,
+                        "Catch target moved or zoom was excessive");
+                    Check(aim != tap.activeSelf && !hud.turnPlate.gameObject.activeSelf,"Tap affordance or text");
+                    if (frames==Mathf.RoundToInt(.32f/Dt)) Shot("StillEarly");
+                    if (frames==Mathf.RoundToInt(.94f/Dt))
+                    {
+                        Check(Vector3.Distance(start,Rig.transform.position)>.012f,"Missing slight movement");
+                        Shot("StillMiddle");
+                    }
+                    if (!miss && frames==Mathf.RoundToInt(1.43f/Dt))
+                    {
+                        Check(Shift.Focus==Part.Watch && hud.cursor.sprite==tap.GetComponent<UnityEngine.UI.Image>().sprite,"No catch approach feedback");
+                        Shot("StillLocked");
+                        var eye = Rig.transform.position;
+                        float left = hud.arc.fillAmount;
+                        Escape(); Rest(3.2f); Escape();
+                        Check(eye==Rig.transform.position && left==hud.arc.fillAmount,"Pause consumed catch time");
+                    }
+                    if (frames==Mathf.RoundToInt(2.71f/Dt)) Shot("StillLate");
                 }
-                else Click(Vector2.one*6);
-                Rest(miss ? 1.51f : .91f);
-                Check(Intro.Catching && Shift.winter.Elapsed==snow && Intro.television.Suspended &&
-                    Intro.television.SignalTime==tv && watch.transform.position==pose &&
-                    hand==Intro.visitor.toss.wrist.position,"The frozen workshop advanced");
-                Check(Vector2.Distance(centre,At(Part.Watch))<1,"Catch moved under a stationary cursor");
-                Shot("StillLate");
-                if (miss) Rest(.22f);
-                else Click(centre+Vector2.right*(initial*.92f*InteractionManager.UIScale));
+                float played = frames*Dt;
+                Debug.Log($"[TLM] Catch input window: {frames} frames, {played:F3} seconds active. Miss: {miss}");
+                Check(miss ? Mathf.Abs(played-3)<=Dt+.001f : played>2.8f && played<3,
+                    "Catch deadline or late input changed");
+                Step(last,up:true);
+                Check(!tap.activeSelf && hud.dial.alpha==0,"Catch cue still visible after release");
                 Check(!Intro.stop.Active && !Intro.television.Suspended && watch.minimumRadius==radius &&
                     Intro.delivery.Outcome==(miss ? Handoff.DroppedAndDamaged : Handoff.CaughtCleanly),
                     "Catch target or release");
@@ -62,11 +74,11 @@ namespace LastMinute.EditorBuild
                 Shot(miss ? "StillFalling" : "StillTaken");
                 Rest(.86f);
                 Check(Shift.winter.Elapsed>snow && Intro.television.SignalTime>tv &&
-                    Shader.GetGlobalFloat("_TLMStillness")==0 && Shader.GetGlobalVector("_TLMCatchBeat")==Vector4.zero,
+                    Shader.GetGlobalFloat("_TLMStillness")==0,
                     "Catch effect did not release");
                 Write();
                 Check(Current.Pocket && Intro.delivery.cracks.gameObject.activeSelf==miss,"Catch handoff");
-                Debug.Log("[TLM] Frozen world, moving lens, stable target, pulse and handoff: "+Intro.delivery.Outcome);
+                Debug.Log("[TLM] Frozen world, subtle sway, late click and handoff: "+Intro.delivery.Outcome);
             }
 
             void WaitFor(VisitStage goal, float seconds)
@@ -338,7 +350,7 @@ namespace LastMinute.EditorBuild
                 else
                 {
                     Click(Vector2.one*6);
-                    Rest(1.77f);
+                    Rest(WatchThrowController.CatchTime-.73f);
                     Check(intro.Catching,"Catch expired early");
                     Rest(.39f);
                 }

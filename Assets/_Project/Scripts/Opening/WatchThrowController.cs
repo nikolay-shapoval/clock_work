@@ -12,7 +12,7 @@ namespace LastMinute
         public AudioManager sound;
         public Handoff Outcome { get; private set; }
         public bool Landed { get; private set; }
-        public const float FlightTime = .42f, CatchTime = 2.5f;
+        public const float FlightTime = .42f, CatchTime = 3f;
         Transform watch;
         Interactable target;
         Camera lens;

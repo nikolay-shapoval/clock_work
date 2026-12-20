@@ -153,12 +153,7 @@ Shader "The Last Minute/Atelier"
                 // Gentle fall-off towards the corners of the bench.
                 float2 d = uv*2-1;
                 colour *= 1 - .41*smoothstep(.22,1.72,dot(d,d));
-                colour = max(0,colour);
-                if (_TLMStillness <= 0) return half4(colour,1);
-                half glow = .18*_TLMCatchBeat.y+.28*_TLMCatchBeat.z;
-                half3 lit = colour*(1.71+glow)+base*(.073+.046*glow);
-                lit += half3(1,.54,.11)*grazing*(.17+.28*glow);
-                return half4(lerp(Stillness(colour,uv),lit,CaseLight(i.world)),1);
+                return half4(Stillness(max(0,colour),uv),1);
             }
             ENDHLSL
         }

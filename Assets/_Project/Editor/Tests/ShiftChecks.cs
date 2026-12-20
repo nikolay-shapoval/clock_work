@@ -413,7 +413,7 @@ namespace LastMinute.EditorBuild
                 Escape(); Rest(.53f); Escape();
                 Shot("Catch");
                 if (!fail) Tap(Part.Watch);
-                else Rest(2.64f);
+                else Rest(WatchThrowController.CatchTime+.14f);
                 Check(!Intro.stop.Active && Intro.delivery.Outcome == (fail ? Handoff.DroppedAndDamaged : Handoff.CaughtCleanly),"Handoff result");
                 Rest(1.2f);
                 Shot("Handoff");
@@ -500,7 +500,7 @@ namespace LastMinute.EditorBuild
                 WaitFor(VisitStage.Payment,7);
                 Tap(Part.Banknotes);
                 WaitFor(VisitStage.Suspended,3);
-                Rest(3.41f);
+                Rest(WatchThrowController.CatchTime+.91f);
                 Check(Intro.delivery.Outcome == Handoff.DroppedAndDamaged && Intro.delivery.cracks.gameObject.activeSelf &&
                     Intro.delivery.shards[0].gameObject.activeSelf,"No visible impact");
                 Write();
