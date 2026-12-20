@@ -10,6 +10,7 @@ namespace LastMinute
         public GameObject digits, colon;
         public TextMeshPro time;
         const float ClampTravel = .109f;
+        const float ClampRim = .096f;
         int removed, looseBolts;
         int carriedBolt = -1;
         bool carryingOut;
@@ -183,6 +184,7 @@ namespace LastMinute
                     audioBank.At((Hits & 1)==0 ? VisitSound.Turn : VisitSound.TurnAlt,insert.position,.98f,.84f+.057f*Hits);
                     insert.localRotation = Quaternion.Euler(0,Hits*74,0);
                     hand.Roll -= 74;
+                    if (Hits < Profile.presses) effects.Turn(insert,ClampRim,.037f,true);
                     if (Hits >= Profile.presses)
                     {
                         effects.Glint(clamp,.79f,.25f);
@@ -221,6 +223,7 @@ namespace LastMinute
                     eased = true;
                     Misses++;
                     insert.localRotation = Quaternion.Euler(0,Hits*74,0);
+                    effects.Turn(insert,ClampRim,.037f,false);
                     if (hand.Tool == Part.Driver) hand.Roll += 74;
                     audioBank.Play(VisitSound.Reject,.56f);
                 }
@@ -250,6 +253,7 @@ namespace LastMinute
             carriedBolt = index;
             carryingOut = outward;
             held = BoltOf(index);
+            if (!outward) effects.Lift(held,.088f);
             Lock = held;
             ShowBoltGuide();
             audioBank.At(VisitSound.Tweezer,held.position,.47f);
@@ -260,7 +264,7 @@ namespace LastMinute
             int index = carriedBolt;
             carriedBolt = -1;
             ShowBoltGuide();
-            Move(held,TrayOf(index),.22f,0,.12f);
+            Move(held,TrayOf(index),.22f,0,.12f,landed:effects.TrayContact);
             Lock = null;
             if (index == 2)
             {
@@ -329,6 +333,8 @@ namespace LastMinute
             int currentTooth = Mathf.FloorToInt(turning*5);
             if (currentTooth > tooth)
             {
+                if (tooth < 2 && currentTooth >= 2 && turning < 1)
+                    effects.Turn(bolt,.088f,.042f,!removingBolt);
                 tooth = currentTooth;
                 audioBank.At((tooth & 1)==0 ? VisitSound.Turn : VisitSound.TurnAlt,bolt.position,.83f);
             }

@@ -125,8 +125,15 @@ namespace LastMinute
 
         void InTray(DraggableObject item)
         {
-            Play(Cue.Tink,WorkshopText.Screw(item.GetComponent<Interactable>().id) ? 1.22f : .84f);
+            Part part = item.GetComponent<Interactable>().id;
+            bool screw = WorkshopText.Screw(part);
+            if (screw) Effects.TrayContact(ScrewHead(part));
+            else Effects.Glint(item.transform,part == Part.Bridge ? .45f : .235f,.18f,strength:.64f);
+            Play(Cue.Tink,screw ? 1.22f : .84f);
         }
+
+        // A raised head is well above the base of its interaction collider.
+        Transform ScrewHead(Part id) => watch.screws[watch.screws[0].screw.id == id ? 0 : 1].head;
 
         void Seated(DraggableObject item)
         {
@@ -134,6 +141,7 @@ namespace LastMinute
             if (WorkshopText.Screw(part))
             {
                 Play(Cue.ScrewIn);
+                Effects.Glint(ScrewHead(part),.084f,.16f);
                 return;
             }
             bool wheel = part == Part.SpareGear;
@@ -215,9 +223,12 @@ namespace LastMinute
                 return;
             }
 
-            float before = game.Assembly.Screw(active).Lift;
+            var screw = game.Assembly.Screw(active);
+            float before = screw.Lift;
             bool done = game.Turn(active, change);
-            float lift = game.Assembly.Screw(active).Lift;
+            float lift = screw.Lift;
+            if ((before < .5f && lift >= .5f) || (before > .5f && lift <= .5f))
+                Effects.Turn(ScrewHead(active),.078f,.043f,clockwise);
             hand.Roll += change * (clockwise ? -1 : 1);
             turnAudio += Mathf.Abs(lift - before);
             if (turnAudio >= .105f)
@@ -228,7 +239,7 @@ namespace LastMinute
             hints.TurnGuide(centre, clockwise ? 1 - lift : lift, clockwise,
                 clockwise ? "CLOCKWISE" : "ANTICLOCKWISE", false);
             if (!done) return;
-            Effects.Fastener(scene[active].transform,clockwise);
+            Effects.Fastener(ScrewHead(active),clockwise);
             if (clockwise)
             {
                 Play(Cue.Lock);
@@ -249,9 +260,14 @@ namespace LastMinute
         {
             var spring = game.Spring;
             bool slipped = spring.Slipped;
+            float turns = spring.Turns;
             game.Wind(change);
             if (!slipped)
             {
+                // One passing reflection per revolution, including a partial wind
+                // continued on a later press. The ratchet clicks much more often.
+                if (!spring.Slipped && Mathf.FloorToInt(turns+.75f) != Mathf.FloorToInt(spring.Turns+.75f))
+                    Effects.Turn(scene[Part.Barrel].transform,.235f,.04f,true);
                 hand.Roll -= change;
                 turnAudio += change;
                 if (turnAudio > 28f)
@@ -265,6 +281,7 @@ namespace LastMinute
             {
                 game.Statistics.Mistake();
                 gauge.Slip();
+                Effects.Turn(scene[Part.Barrel].transform,.235f,.04f,false);
                 Play(Cue.Slip);
                 cameraRig.Nudge(.13f);
                 Tell("Too tight. Release the key and try again.");
@@ -316,6 +333,8 @@ namespace LastMinute
                 trimMark = Mathf.RoundToInt(division);
                 if (balance.InTune && !wasInTune && centreCooldown <= 0)
                 {
+                    Effects.Glint(watch.regulator,.074f,.17f);
+                    Effects.Glint(watch.coil,.19f,.22f,.055f,.72f);
                     Play(Cue.OnRate,1.12f);
                     cameraRig.Nudge(.028f);
                     trimLoad = -Mathf.Sign(change) * 2.8f;

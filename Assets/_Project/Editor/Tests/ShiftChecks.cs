@@ -301,7 +301,21 @@ namespace LastMinute.EditorBuild
                 Debug.Log("[TLM] Collection payment passed. Cash "+Flag("-cash")+", rapid "+Flag("-rapidTap"));
             }
 
-            void Tap(Part target, float settle = .52f)
+            // Read the renderer after input, while the piece is still leaving its seat.
+            // This also catches a hover update overwriting the reflection block.
+            static void CheckLift(Transform piece)
+            {
+                if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+                var block = new MaterialPropertyBlock();
+                foreach (var face in piece.GetComponentsInChildren<MeshRenderer>())
+                {
+                    face.GetPropertyBlock(block);
+                    if (block.GetVector("_ContactOrigin").w > 0 && block.GetVector("_ContactSweep").w > 0) return;
+                }
+                throw new InvalidOperationException("Missing lift reflection on "+piece.name);
+            }
+
+            void Tap(Part target, float settle = .52f, Transform lifted = null)
             {
                 var p = At(target);
                 Step(p);
@@ -312,6 +326,7 @@ namespace LastMinute.EditorBuild
                     throw new InvalidOperationException($"Expected {target} at {p} in {Screen.width} x {Screen.height}, hit {Shift.Focus}, mode {Rig.Mode}, visit {Intro.Stage}, hand {Hand.Tool}, {Hand.Payload}, {Current?.Kit?.StepId}, {Game.Stage}.");
                 }
                 Click(p);
+                if (lifted) CheckLift(lifted);
                 Rest(settle);
             }
 
@@ -441,7 +456,7 @@ namespace LastMinute.EditorBuild
             public void FinishDigital()
             {
                 if (Rig.Mode != ViewMode.Work) Tap(Part.Workpiece,1.16f);
-                Tap(Part.Plate);
+                Tap(Part.Plate,lifted:((DigitalRepair)Current.Kit).lid);
                 Shot("Clamp");
                 Tap(Part.Fault,.95f);
                 Check(Current.Kit.Holding,"Removed clamp screw was not held");
@@ -450,6 +465,7 @@ namespace LastMinute.EditorBuild
                 Tap(Part.Insert,.17f);
                 Tap(Part.Seat);
                 Tap(Part.Insert,.12f);
+                Shot("Digital-ClampTurn");
                 Tap(Part.Insert,1.76f);
                 Check(Current.Kit.Hits == 1,"Delay should cost one step");
                 var plate = Scene[Part.Plate].feedback;
@@ -519,7 +535,7 @@ namespace LastMinute.EditorBuild
                 Check(Scene[Part.Tweezers].feedback.Prompt > .35f,"Crystal tool not guided");
                 Shot("Crystal-Damaged");
                 Tap(Part.Tweezers,.4f);
-                Tap(Part.Cover,.43f);
+                Tap(Part.Cover,.43f,Intro.delivery.cracks.parent);
                 Shot("Crystal-Discarding");
                 Rest(.28f);
                 var discard = Scene.view.WorldToViewportPoint(Intro.delivery.cracks.parent.position);

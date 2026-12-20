@@ -88,6 +88,7 @@ namespace LastMinute
                 case JobStep.RemoveFault:
                     order.Diagnose();
                     hand.ReturnAll();
+                    effects.Lift(broken,.33f);
                     Move(broken,scrap,.53f,1,.76f);
                     Enter(JobStep.Fetch);
                     break;
@@ -134,6 +135,7 @@ namespace LastMinute
                     break;
                 case JobStep.SetAlarm:
                     crownGlow.SetActive(false);
+                    effects.Glint(setting,.115f,.28f);
                     Finish();
                     break;
             }
@@ -153,6 +155,9 @@ namespace LastMinute
                 float t = Mathf.SmoothStep(0,1,timer/.85f);
                 insert.localRotation = Quaternion.Euler(0,720*t,0);
                 hand.Roll = 720*t;
+                float previous = Mathf.SmoothStep(0,1,(timer-dt)/.85f);
+                if ((previous < .125f && t >= .125f) || (previous < .625f && t >= .625f))
+                    effects.Glint(insert,.33f,.21f);
                 if (Mathf.FloorToInt(timer*12) != Mathf.FloorToInt((timer-dt)*12))
                     audioBank.At(VisitSound.RatchetAlt,insert.position,.7f,.76f+.55f*t);
                 if (t >= 1)
@@ -193,6 +198,7 @@ namespace LastMinute
                 setting.localRotation = Quaternion.Euler(360*t,0,90);
                 if (age >= .85f && age-dt < .85f)
                 {
+                    effects.Glint(alarm,.63f,.28f);
                     audioBank.Play(VisitSound.Chime,.76f);
                     timer = 0;
                 }

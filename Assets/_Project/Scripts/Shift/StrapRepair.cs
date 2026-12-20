@@ -40,6 +40,8 @@ namespace LastMinute
             switch (StepId)
             {
                 case JobStep.RemoveFault:
+                    effects.Lift(oldPin,.19f);
+                    effects.Snap(strapAnchor,new Vector3(-.316f,.078f,0),Vector3.left,.13f);
                     Move(oldPin,scrap);
                     order.Diagnose();
                     Enter(JobStep.Fetch);
@@ -54,7 +56,7 @@ namespace LastMinute
                     Lock = insert;
                     break;
                 case JobStep.FitStrap:
-                    Move(tongue,strapAnchor);
+                    Move(tongue,strapAnchor,landed:OnStrapAligned);
                     ruler.gameObject.SetActive(true);
                     timer = 0;
                     Enter(JobStep.Centre);
@@ -73,6 +75,8 @@ namespace LastMinute
                     break;
             }
         }
+
+        void OnStrapAligned(Transform strap) => effects.Glint(insert,.3f,.17f,strength:.73f);
 
         protected override void Animate(float dt)
         {

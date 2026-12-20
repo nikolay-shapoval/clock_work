@@ -121,6 +121,7 @@ namespace LastMinute
             start = original.position;
             startRotation = original.rotation;
             original.SetParent(scrap,true);
+            repair.Effects.Lift(original,.86f);
             repair.watch.inspection.Centre();
             sound.Play(VisitSound.GlassSeat,.74f);
         }

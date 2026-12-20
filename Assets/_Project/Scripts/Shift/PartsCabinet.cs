@@ -30,7 +30,7 @@ namespace LastMinute
         Transform flying;
         Vector3 start, size, end;
         Quaternion angle, final;
-        float age, travel, reject;
+        float age, travel, reject, stockRadius;
         Drawer sought = Drawer.None, moving;
         bool sendingBack, pocketStockFlight, pocketGlassSpent;
         Transform pocketGlass;
@@ -135,6 +135,7 @@ namespace LastMinute
             if (pocketStockFlight) pocketGlassSpent = !sendingBack;
             else slot.spent = !sendingBack;
             flying = pocketStockFlight ? pocketGlass : slot.part;
+            stockRadius = order.Pocket ? (pocketStockFlight ? .86f : .235f) : order.Kit.StockRadius(flying);
             flying.gameObject.SetActive(true);
             start = flying.position;
             angle = flying.rotation;
@@ -206,6 +207,7 @@ namespace LastMinute
             else
             {
                 flying.GetComponent<Interactable>().contact.enabled = true;
+                manager.repair.Effects.Glint(flying,stockRadius,.29f,strength:.8f);
             }
             flying = null;
             sound.Play(VisitSound.Clasp,.6f);

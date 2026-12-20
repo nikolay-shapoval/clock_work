@@ -42,7 +42,7 @@ namespace LastMinute.EditorBuild
                     Scene[Part.Tweezers].feedback.Prompt > 0,"Touching a spring bar equipped the tweezers");
                 Tap(Part.Tweezers,.21f);
                 Check(Hand.Tool == Part.Tweezers,"Spring bar tool");
-                Tap(Part.Fault);
+                Tap(Part.Fault,lifted:kit.oldPin);
                 Supply(Drawer.Springs);
                 Tap(Part.Insert,.14f);
                 Check(!Hand.Busy && !kit.Holding && kit.StepId == JobStep.TakeSpare &&
@@ -71,8 +71,8 @@ namespace LastMinute.EditorBuild
             {
                 var order = Current;
                 var kit = (FacetedRepair)order.Kit;
-                Tap(Part.Plate);
-                Tap(Part.Fault);
+                Tap(Part.Plate,lifted:kit.rim);
+                Tap(Part.Fault,lifted:kit.shattered);
                 Tap(Part.Crown,1.23f);
                 Check(order.SecondFault,"Failed to see bent hand");
                 Shot("Jammed");
@@ -131,7 +131,7 @@ namespace LastMinute.EditorBuild
                 var kit = (AlarmRepair)order.Kit;
                 Tap(Part.Workpiece,.931f);
                 Shot("Butterfly");
-                Tap(Part.Fault,.61f);
+                Tap(Part.Fault,.61f,kit.broken);
                 Supply(Drawer.Keys);
                 Tap(Part.Insert,.14f);
                 Tap(Part.Seat);

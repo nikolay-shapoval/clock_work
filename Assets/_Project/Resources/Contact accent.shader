@@ -5,6 +5,7 @@ Shader "The Last Minute/Contact accent"
         _Sheet("Hand-drawn strokes", 2D) = "black" {}
         _Drawn("Use sheet", Float) = 0
         _Life("Time since contact", Float) = 0
+        _Rim("Signed width of turning reflection", Float) = 0
     }
     SubShader
     {
@@ -22,7 +23,7 @@ Shader "The Last Minute/Contact accent"
             TEXTURE2D(_Sheet);
             SAMPLER(sampler_Sheet);
             CBUFFER_START(UnityPerMaterial)
-                float _Life, _Drawn;
+                float _Life, _Drawn, _Rim;
             CBUFFER_END
             struct V { float4 pos : SV_POSITION; float2 tip : TEXCOORD0; };
             V Vert(float3 v : POSITION)
@@ -44,6 +45,17 @@ Shader "The Last Minute/Contact accent"
             }
             half4 Frag(V i) : SV_Target
             {
+                // A short, tapered crescent of light. Its head leads the turn.
+                UNITY_BRANCH if (_Rim != 0)
+                {
+                    float x = i.tip.x * sign(_Rim);
+                    float d = abs(length(i.tip) - .55) / abs(_Rim);
+                    float taper = smoothstep(-.44,.15,x) * (1-smoothstep(.15,.26,x));
+                    float ridge = 1-smoothstep(.18,1,d);
+                    float glow = 1-smoothstep(.0,3.8,d);
+                    float fade = smoothstep(0,.14,_Life) * (1-smoothstep(.48,1,_Life));
+                    return half4(1.16,1.02,.76,(ridge*.76+glow*.23)*fade*taper);
+                }
                 half mask;
                 if (_Drawn > .5)
                 {

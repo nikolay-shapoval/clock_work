@@ -57,10 +57,12 @@ namespace LastMinute
                 case JobStep.TestHand:
                     timer = 0;
                     checking = true;
+                    effects.Glint(stem,.115f,.24f);
                     audioBank.Play(VisitSound.Screw);
                     break;
                 case JobStep.RemoveFault:
                     Equip(Part.Tweezers);
+                    effects.Lift(bent,.46f);
                     Move(bent,handTray);
                     Enter(JobStep.Fetch);
                     Lock = bent;
@@ -115,7 +117,14 @@ namespace LastMinute
                 if (t >= 1)
                 {
                     checking = false;
-                    if (bad) order.Diagnose(true);
+                    if (bad)
+                    {
+                        order.Diagnose(true);
+                        // The kink stops against the dial by the six o'clock index.
+                        effects.Glint(bent,.46f,.19f);
+                        effects.Snap(bent,new Vector3(-.04f,.014f,.468f),Vector3.right,.115f);
+                    }
+                    else effects.Glint(insert,.455f,.26f);
                     Enter(bad ? JobStep.RemoveFault : JobStep.FetchGlass);
                     audioBank.Play(bad ? VisitSound.Reject : VisitSound.SpringPin);
                 }

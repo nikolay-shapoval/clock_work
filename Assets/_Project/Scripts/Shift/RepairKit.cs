@@ -40,6 +40,7 @@ namespace LastMinute
         float fraction, duration, spin, moveArc;
         bool turning;
         VisitSound contact;
+        System.Action<Transform> onContact;
         JobStep movement;
         public virtual void Initialize(GameManager game)
         {
@@ -79,6 +80,9 @@ namespace LastMinute
         protected virtual float GuideLight(Part id) => .24f+.12f*Mathf.Sin(age*4.3f);
         protected virtual float CarryHeight => .62f;
         protected virtual float SpareRadius => .31f;
+
+        internal float StockRadius(Transform part) => part == crystal ? .59f : SpareRadius;
+
         protected void Enter(JobStep next)
         {
             StepId = next;
@@ -110,6 +114,7 @@ namespace LastMinute
         {
             held = item;
             previousSeat = item.parent;
+            effects.Lift(item,StockRadius(item));
             Enter(next);
             audioBank.Play(VisitSound.SpringPin,.52f);
         }
@@ -122,10 +127,16 @@ namespace LastMinute
         }
 
         protected void Move(Transform item, Transform end, float seconds = .36f, float turns = 0, float arc = .44f,
-            Vector3 offset = default)
+            Vector3 offset = default, System.Action<Transform> landed = null)
         {
             held = null;
             moving = item;
+            onContact = landed;
+            // Prompt updates are suspended in transit. Release the yellow tint
+            // as soon as the part leaves its seat so the metal is visible.
+            if (item.TryGetComponent<Interactable>(out var target)) target.feedback.Prompt = 0;
+            if (StepId == JobStep.LiftPlate) effects.Lift(item,.71f);
+            if (StepId == JobStep.LiftCrystal) effects.Lift(item,.59f);
             spin = turns * 360;
             from = item.position;
             fromRotation = item.rotation;
@@ -208,6 +219,8 @@ namespace LastMinute
                         if (movement == JobStep.Install) effects.Glint(moving,SpareRadius);
                         if (movement == JobStep.FitGlass) effects.Glint(moving,.59f,.38f);
                         if (movement == JobStep.ReturnPlate) effects.Glint(moving,.71f,.29f,0,.7f);
+                        onContact?.Invoke(moving);
+                        onContact = null;
                         moving = null;
                     }
                 }

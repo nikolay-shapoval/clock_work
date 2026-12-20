@@ -75,6 +75,7 @@ namespace LastMinute.EditorBuild
                 Rest();
                 Click(Part.Tweezers);
                 Click(Part.DamagedGear);
+                CheckLift(Scene[Part.DamagedGear].transform);
                 Click(At(Part.Tray));
                 Rest(.63f);
                 Expect(RepairStage.Replace);

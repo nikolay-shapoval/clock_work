@@ -75,6 +75,7 @@ namespace LastMinute
             else if (focus == Part.Crystal)
             {
                 hand.Lift(focus);
+                Effects.Lift(Crystal.Spare.transform,.86f);
                 StartGrab(input);
                 Play(Cue.Pick);
             }
@@ -181,6 +182,7 @@ namespace LastMinute
                     if (engage)
                     {
                         hand.Lift(focus);
+                        Effects.Lift(ScrewHead(focus),.084f);
                         StartGrab(input);
                         Play(Cue.Grip);
                         Tell(Stage == RepairStage.Fasten ? "Place it in an empty hole." : "Take it to the parts tray.");
@@ -239,6 +241,7 @@ namespace LastMinute
             }
             if (focus != Part.DamagedGear || Stage != RepairStage.Diagnose || dwell < 1.48f) return;
             game.Examine(focus);
+            Effects.Glint(scene[focus].transform,.235f,.31f);
             cameraRig.Nudge(.055f);
             Play(Cue.Find);
             hand.ReturnAll();
@@ -248,6 +251,9 @@ namespace LastMinute
         void TakeWheel(PointerFrame input)
         {
             hand.Lift(focus);
+            Effects.Lift(scene[focus].transform,.235f);
+            if (focus == Part.DamagedGear)
+                Effects.Snap(scene[focus].transform,new Vector3(.045f,.052f,-.016f),new Vector3(1,0,-.45f),.14f);
             StartGrab(input);
             Play(Cue.Extract);
             Tell(focus == Part.SpareGear ? "Match the marks. Scroll or right-drag to rotate." :
@@ -257,6 +263,7 @@ namespace LastMinute
         void TakeBridge(PointerFrame input)
         {
             hand.Lift(Part.Bridge);
+            Effects.Lift(scene[Part.Bridge].transform,.45f);
             StartGrab(input);
             Play(Cue.Lift);
         }

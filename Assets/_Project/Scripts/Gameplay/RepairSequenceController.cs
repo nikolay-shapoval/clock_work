@@ -41,6 +41,7 @@ namespace LastMinute
         public void Initialize(GameProgressManager progress, RemoteController handset, TelevisionControls television)
         {
             Effects = new RepairEffects(transform);
+            hand.ToolPicked += ToolLifted;
             game = progress;
             remote = handset;
             TVControls = television;
@@ -56,7 +57,19 @@ namespace LastMinute
             hints.Clear();
         }
 
-        void OnDestroy() => Effects?.Dispose();
+        void ToolLifted(Part tool)
+        {
+            // Grip origins sit at the working ends. Keep the reflection on the
+            // jaws, blade or key stem as the tool tilts towards the light.
+            if (tool is Part.Tweezers or Part.Driver or Part.Key)
+                Effects.Glint(scene[tool].transform,.23f,.22f,.035f,.67f);
+        }
+
+        void OnDestroy()
+        {
+            if (hand) hand.ToolPicked -= ToolLifted;
+            Effects?.Dispose();
+        }
 
         public void PresentRunning(float seconds) =>
             watch.hands.Set(Math.Floor(game.Balance.Beats)+Mathf.Max(0,seconds)*CalibrationController.BeatRate);
