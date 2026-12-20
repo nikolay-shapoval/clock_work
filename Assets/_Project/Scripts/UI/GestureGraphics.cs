@@ -63,30 +63,6 @@ namespace LastMinute
             return Icon("Regulator scale",pixels,Size);
         }
 
-        // A single, device-neutral tap. The finger tip is at (25,52).
-        public static Sprite Tap()
-        {
-            const int size = 64;
-            var pixels = new Color32[size*size];
-            for (int y=0;y<size;y++)
-            for (int x=0;x<size;x++)
-            {
-                float Pill(float cx,float start,float end,float radius) =>
-                    new Vector2(x-cx,y-Mathf.Clamp(y,start,end)).magnitude-radius;
-                float hand = Pill(25,21,48,4.4f);
-                hand = Mathf.Min(hand,Pill(33,18,33,4.4f));
-                hand = Mathf.Min(hand,Pill(41,18,30,4.4f));
-                hand = Mathf.Min(hand,Pill(49,20,27,4.25f));
-                hand = Mathf.Min(hand,Pill(36,17,21,14));
-                float thumb = Mathf.Clamp01(((x-12)*13+(y-28)*-14)/365f);
-                hand = Mathf.Min(hand,new Vector2(x-12-thumb*13,y-28+thumb*14).magnitude-4.8f);
-                float crease = Mathf.Min(Pill(29,25,34,1),Pill(37,23,32,1));
-                crease = Mathf.Min(crease,Pill(45,22,29,1));
-                pixels[y*size+x] = Stroke(Mathf.Max(hand,-crease)*.74f,Ivory,1);
-            }
-            return Icon("Tap",pixels,size);
-        }
-
         public static Sprite SlideMarker()
         {
             const int size = 32;

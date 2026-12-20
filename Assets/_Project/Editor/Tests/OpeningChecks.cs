@@ -25,9 +25,8 @@ namespace LastMinute.EditorBuild
                 float snow = Shift.winter.Elapsed;
                 float tv = Intro.television.SignalTime;
                 var hud = Sequence.hints;
-                var tap = hud.dial.transform.Find("Tap watch").gameObject;
-                Check(tap.activeSelf && !hud.turnPlate.gameObject.activeSelf && hud.dial.alpha==1,
-                    "Missing tap icon or unexpected text at the catch");
+                Check(!hud.dial.transform.Find("Tap watch") && !hud.turnPlate.gameObject.activeSelf && hud.dial.alpha==1,
+                    "The catch should show only the countdown ring");
                 Shot("StillStart");
                 int frames = 0;
                 while (Intro.Catching && frames*Dt < 3.2f)
@@ -43,7 +42,8 @@ namespace LastMinute.EditorBuild
                         hand==Intro.visitor.toss.wrist.position,"The frozen workshop advanced");
                     Check(Vector2.Distance(centre,At(Part.Watch))<1 && watch.minimumRadius<=initial*1.04f,
                         "Catch target moved or zoom was excessive");
-                    Check(aim != tap.activeSelf && !hud.turnPlate.gameObject.activeSelf,"Tap affordance or text");
+                    Check(!hud.turnPlate.gameObject.activeSelf && hud.arc.color==(aim ? hud.mint : hud.cream),
+                        "Unexpected catch prompt or ring colour");
                     if (frames==Mathf.RoundToInt(.32f/Dt)) Shot("StillEarly");
                     if (frames==Mathf.RoundToInt(.94f/Dt))
                     {
@@ -52,7 +52,8 @@ namespace LastMinute.EditorBuild
                     }
                     if (!miss && frames==Mathf.RoundToInt(1.43f/Dt))
                     {
-                        Check(Shift.Focus==Part.Watch && hud.cursor.sprite==tap.GetComponent<UnityEngine.UI.Image>().sprite,"No catch approach feedback");
+                        Check(Shift.Focus==Part.Watch && hud.cursor.sprite==hud.cursors[(int)PointerIcon.Valid],
+                            "The catch must use the regular target cursor");
                         Shot("StillLocked");
                         var eye = Rig.transform.position;
                         float left = hud.arc.fillAmount;
@@ -66,7 +67,7 @@ namespace LastMinute.EditorBuild
                 Check(miss ? Mathf.Abs(played-3)<=Dt+.001f : played>2.8f && played<3,
                     "Catch deadline or late input changed");
                 Step(last,up:true);
-                Check(!tap.activeSelf && hud.dial.alpha==0,"Catch cue still visible after release");
+                Check(hud.dial.alpha==0,"Catch cue still visible after release");
                 Check(!Intro.stop.Active && !Intro.television.Suspended && watch.minimumRadius==radius &&
                     Intro.delivery.Outcome==(miss ? Handoff.DroppedAndDamaged : Handoff.CaughtCleanly),
                     "Catch target or release");
