@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>CLOCK WORK</title>
-  <meta name="clockwork-revision" content="a41cb6c">
+  <meta name="clockwork-revision" content="0a2424c">
   <meta name="theme-color" content="#100e0b">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='17' r='13' fill='%23142a24' stroke='%23deb578' stroke-width='2'/%3E%3Cpath d='M16 6v11l-7-5M13 1h6' stroke='%23ffdfa0' stroke-width='2' fill='none'/%3E%3C/svg%3E">
   <style>
@@ -24,6 +24,9 @@
       pointer-events:none; transition:opacity .62s ease; text-align:center }
     #lobby::before,#lobby::after { content:''; position:absolute; inset:18px; border:1px solid #9670444d }
     #lobby::after { inset:23px; border-color:#96704422 }
+    #lobby a { pointer-events:auto; position:relative; z-index:1; padding:12px;
+      font:16px/1.35 system-ui,sans-serif; text-underline-offset:4px; color:#f5d399 }
+    #lobby a.privacy { position:absolute; bottom:max(22px,env(safe-area-inset-bottom)); font-size:13px }
     h1 { margin:24px 0 20px; font-size:clamp(21px,3.8vw,54px); font-weight:400; letter-spacing:.14em;
       text-transform:uppercase; text-indent:.14em; text-shadow:0 2px 30px #eeb64728 }
     p { font:12px/1.7 system-ui,sans-serif; color:#ceb48a; max-width:36em; padding:0 28px;
@@ -52,6 +55,7 @@
     <div id="track"><div id="progress"></div></div>
     <p id="status">Opening the workshop…</p>
   </div>
+  <script src="journal.js?v=0a2424c"></script>
   <script>
     const canvas = document.getElementById("unity-canvas");
     const lobby = document.getElementById("lobby");
@@ -79,9 +83,9 @@
     function openWorkshop() {
       createUnityInstance(canvas, {
         arguments: [],
-        dataUrl: "Build/WebGL.data.unityweb?v=a41cb6c",
-        frameworkUrl: "Build/WebGL.framework.js.unityweb?v=a41cb6c",
-        codeUrl: "Build/WebGL.wasm.unityweb?v=a41cb6c",
+        dataUrl: "Build/WebGL.data.unityweb?v=0a2424c",
+        frameworkUrl: "Build/WebGL.framework.js.unityweb?v=0a2424c",
+        codeUrl: "Build/WebGL.wasm.unityweb?v=0a2424c",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Mandragora",
         productName: "CLOCK WORK",
@@ -96,12 +100,15 @@
         setTimeout(() => lobby.remove(), 640);
       }).catch(failed);
     }
-    if (location.protocol === "file:") {
+    if (window.ClockWorkJournal && window.ClockWorkJournal.exportMode) {
+      window.ClockWorkJournal.showExport(lobby,russian);
+    } else if (location.protocol === "file:") {
       failed(russian ? "Запустите Play WebGL или откройте папку через локальный HTTP-сервер." :
         "Use Play WebGL or serve this folder over HTTP to open the workshop.");
     } else {
+      if (window.ClockWorkJournal) window.ClockWorkJournal.showNotice(lobby,russian);
       const script = document.createElement("script");
-      script.src = "Build/WebGL.loader.js?v=a41cb6c";
+      script.src = "Build/WebGL.loader.js?v=0a2424c";
       script.onerror = () => failed(russian ? "Не удалось загрузить мастерскую. Обновите страницу." :
         "Could not load the workshop. Check your connection and reload.");
       script.onload = openWorkshop;
