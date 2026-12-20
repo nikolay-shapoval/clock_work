@@ -25,13 +25,13 @@ namespace LastMinute
             float swing = game.Spring.Running ? Mathf.Sin((float)(beats * Mathf.PI)) : 0f;
             balance.localRotation = Quaternion.Euler(0, swing * 56, 0);
             coil.localScale = Vector3.one * (1f - swing * .09f);
-            regulator.localRotation = Quaternion.Euler(0, game.Balance.Offset * 85, 0);
+            regulator.localRotation = Quaternion.Euler(0, game.Balance.ScrewAngle, 0);
             windingSquare.localRotation = Quaternion.Euler(0, game.Spring.Turns * 360, 0);
             hands.Set(beats);
             foreach (var mark in alignmentMarks) Toggle(mark, game.Stage == RepairStage.Replace);
             foreach (var post in bridgePosts) Toggle(post, game.Stage == RepairStage.RefitBridge);
             Toggle(barrelIndex, game.Stage == RepairStage.Wind);
-            Toggle(adjusterIndex, game.Stage == RepairStage.Regulate);
+            Toggle(adjusterIndex, game.ShowingRate);
             Toggle(holes[0], game.Assembly.Vacant(Part.LeftHole));
             Toggle(holes[1], game.Assembly.Vacant(Part.RightHole));
         }

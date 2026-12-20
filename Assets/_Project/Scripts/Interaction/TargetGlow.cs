@@ -29,12 +29,13 @@ namespace LastMinute
             return glow;
         }
 
-        public static void Replace(GameObject marker, Mesh disc, float radius)
+        public static Renderer Replace(GameObject marker, Mesh disc, float radius)
         {
-            if (!marker) return;
+            if (!marker) return null;
             marker.GetComponent<MeshRenderer>().enabled = false;
             var glow = Create(marker.transform,disc,Vector3.up*.016f,radius);
             glow.SetActive(true);
+            return glow.GetComponent<MeshRenderer>();
         }
     }
 }

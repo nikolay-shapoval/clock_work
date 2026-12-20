@@ -108,25 +108,49 @@ namespace LastMinute.EditorBuild
                 Rest();
                 var start = At(Part.Adjuster);
                 var end = start+Vector2.right*(Mathf.Max(105,Screen.height*.34f)*.77f);
+                int clicks = 0, centres = 0, locks = 0;
+                void Feedback(Cue cue, float pitch)
+                {
+                    if (cue == Cue.Trim) clicks++;
+                    if (cue == Cue.OnRate) centres++;
+                    if (cue == Cue.Tuned) locks++;
+                }
+                Sequence.Sound += Feedback;
                 Step(start,true,true);
                 Step(start,held:true);
                 var needle = Sequence.hints.cursor.transform.Find("Calibration needle").GetComponent<UnityEngine.UI.Image>();
                 Check(Sequence.hints.ShowingSlide && needle.rectTransform.anchoredPosition.x < 0,
                     "Calibration cursor does not show the slow offset");
                 Shot("CalibrationArrow");
-                Step(start+(end-start)/.77f,held:true);
+                var forward = Sequence.hints.cursor.sprite;
+                int steps = Mathf.RoundToInt(.48f/Dt);
+                for (int i=1;i<=steps;i++) Step(Vector2.Lerp(start,end,i/(float)steps),held:true);
+                Check(clicks >= 3 && clicks <= 10 && centres == 1,"Missing or overlapping regulator clicks");
+                for (int i=0;i<.67f/Dt;i++) Step(end,held:true);
+                Check(centres == 1 && Game.Balance.SettledBeats > 0,"Repeated centre contact or missing strike");
+                var fast = start+(end-start)/.77f;
+                Step(fast,held:true);
                 Check(needle.rectTransform.anchoredPosition.x > 0,"Calibration needle did not move to the fast side");
-                Step(end,held:true);
+                Check(Sequence.hints.cursor.sprite != forward && Game.Balance.SettledBeats == 0,
+                    "Overshoot did not reverse the guide or clear the strikes");
+                Shot("CalibrationFast");
+                Step(end,up:true);
                 Check(Game.Balance.InTune && needle.color == Sequence.hints.mint &&
                     Mathf.Abs(needle.rectTransform.anchoredPosition.x) < .1f,"Calibration cursor did not show the target");
                 Shot("CalibrationCentred");
-                Step(end,up:true);
-                Rest(.6f);
+                Rest(1.05f);
                 var settling = (RectTransform)Sequence.hints.cursor.transform.Find("Calibration settling");
-                Check(Sequence.hints.ShowingSlide && settling.gameObject.activeSelf && settling.sizeDelta.x > 0,
+                Check(Sequence.hints.ShowingSlide && settling.gameObject.activeSelf && settling.childCount == 4,
                     "Calibration feedback disappeared during settling");
-                Rest(4);
+                Shot("CalibrationBeats");
+                for (int i=0;i<1.1f/Dt && Game.Stage == RepairStage.Regulate;i++) Step(end);
                 Expect(RepairStage.Close);
+                Check(centres == 2 && locks == 1 && Game.Balance.SettledBeats == 4 &&
+                    Sequence.hints.ShowingSlide,"Missing fourth strike or wrong number of feedback events");
+                Shot("CalibrationLock");
+                Sequence.Sound -= Feedback;
+                Rest(.55f);
+                Check(!Sequence.hints.ShowingSlide && !Sequence.gauge.instrument.activeSelf,"Guide stuck after lock");
                 Shot("CalibrationGlow");
                 Click(Part.Loupe);
                 Check(Hand.Tool == Part.Loupe,"Loupe unavailable after calibration");

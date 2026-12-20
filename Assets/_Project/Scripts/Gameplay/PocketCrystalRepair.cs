@@ -86,7 +86,7 @@ namespace LastMinute
             Spare.gameObject.SetActive(false);
 
             TargetGlow.Replace(repair.watch.barrelIndex,mesh,.113f);
-            TargetGlow.Replace(repair.watch.adjusterIndex,mesh,.096f);
+            repair.gauge.RegulatorGlow = TargetGlow.Replace(repair.watch.adjusterIndex,mesh,.096f);
         }
 
         static Transform Anchor(Transform parent,string name,Vector3 point)

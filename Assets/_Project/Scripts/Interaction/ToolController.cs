@@ -83,7 +83,8 @@ namespace LastMinute
             else yaw += degrees;
         }
 
-        public void Step(Vector2 screen, Transform locked, SnapPoint preview, float dt, bool surfaceContact = false)
+        public void Step(Vector2 screen, Transform locked, SnapPoint preview, float dt,
+            bool surfaceContact = false, float lean = 0)
         {
             float grip = Payload != Part.None ? 1f : 0f;
             pressure = Mathf.MoveTowards(pressure, grip, dt * 9);
@@ -111,6 +112,8 @@ namespace LastMinute
             if (Payload == Part.None) tip = locked ? locked.position : scene.OnPlane(screen, tool.height);
             Quaternion rotation = Quaternion.AngleAxis(yaw, Vector3.up) *
                                   Quaternion.Euler(tool.gripEuler) * Quaternion.AngleAxis(Roll, Vector3.forward);
+            // The handle yields under lateral pressure, pivoting about the fixed tip.
+            if (lean != 0) rotation = Quaternion.AngleAxis(-lean,Vector3.forward) * rotation;
             tool.Follow(tip, rotation, dt);
             // A dragged tip has to meet the end of the freshly cut groove.
             if (surfaceContact) tool.transform.position = tip;

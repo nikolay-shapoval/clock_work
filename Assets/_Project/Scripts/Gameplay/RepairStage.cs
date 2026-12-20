@@ -28,6 +28,6 @@ namespace LastMinute
     {
         Pick, Return, Paper, Open, Close, Find, Turn, Unseat, ScrewIn, Tink,
         Grip, Extract, Seat, Lift, Bridge, Ratchet, Slip, Lock, Trim, Tuned,
-        Reject, Tick, Tock, Arrive
+        Reject, Tick, Tock, Arrive, OnRate
     }
 }

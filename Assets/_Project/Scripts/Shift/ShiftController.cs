@@ -34,6 +34,7 @@ namespace LastMinute
         bool Closing => Day.Finished && opening.Finished;
         bool Motion => Storage.Busy || cabinet.Busy;
         float idle;
+        float mediaLevel = 1;
         bool working;
         const string Last = "LastMinute.PreviousVisitor";
 
@@ -178,8 +179,12 @@ namespace LastMinute
             if (!wasCatching && !frozen)
             {
                 bool servicing = opening.Serving;
-                float television = opening.Listening ? .25f : servicing ? .65f : 1;
-                float radio = opening.Listening ? .14f : servicing ? .33f : 1;
+                // Leave room for the escapement without touching either volume dial.
+                bool listening = !servicing && Storage.Pocket && manager.Game.ShowingRate &&
+                    (repair.Active == Part.Adjuster || manager.Game.Balance.InTune);
+                mediaLevel = Mathf.MoveTowards(mediaLevel,listening ? .19f : 1f,dt * (listening ? 3f : .9f));
+                float television = opening.Listening ? .25f : servicing ? .65f : mediaLevel;
+                float radio = opening.Listening ? .14f : servicing ? .33f : mediaLevel;
                 opening.television.Step(dt,television*repair.Radio.TVLevel);
                 repair.Radio.Step(dt,radio);
             }

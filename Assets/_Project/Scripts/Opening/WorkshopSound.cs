@@ -51,7 +51,7 @@ namespace LastMinute
                 Cue.Bridge => VisitSound.BridgeSeat,
                 Cue.Ratchet => (windingTooth = !windingTooth) ? VisitSound.Ratchet : VisitSound.RatchetAlt,
                 Cue.Slip => VisitSound.Slip,
-                Cue.Lock => VisitSound.Lock,
+                Cue.Lock or Cue.OnRate => VisitSound.Lock,
                 Cue.Trim => VisitSound.Trim,
                 Cue.Tuned => VisitSound.Clasp,
                 Cue.Reject => VisitSound.Reject,
@@ -62,9 +62,11 @@ namespace LastMinute
             };
             float gain = cue switch
             {
-                Cue.Tick or Cue.Tock => .82f,
+                Cue.Tick or Cue.Tock => owner.Game.Stage == RepairStage.Regulate ? 1f : .82f,
                 Cue.Turn or Cue.Ratchet => .68f,
-                Cue.Tuned or Cue.Find => .49f,
+                Cue.Find => .49f,
+                Cue.OnRate => .74f,
+                Cue.Tuned => .90f,
                 Cue.Return => .28f,
                 _ => .95f
             };

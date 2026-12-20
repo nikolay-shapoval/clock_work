@@ -14,6 +14,9 @@ namespace LastMinute
         public event Action<RepairStage> StageChanged;
         public event Action<bool> Tick;
         public float StageTime { get; private set; }
+        // Keep the fourth strike visible while the screwdriver lifts away.
+        public bool ConfirmingRate => Stage == RepairStage.Close && StageTime < .32f;
+        public bool ShowingRate => Stage == RepairStage.Regulate || ConfirmingRate;
         public bool Loosening => Stage == RepairStage.Diagnose || Stage == RepairStage.Unfasten;
 
         void Enter(RepairStage next)

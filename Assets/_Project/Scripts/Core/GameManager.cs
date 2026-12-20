@@ -49,7 +49,8 @@ namespace LastMinute
             }
             repair.Initialize(Game,opening.remote,opening.television.controls);
             repair.Sound += Emit;
-            Game.Tick += high => Emit(high ? Cue.Tick : Cue.Tock, 1f + Game.Balance.Offset * .23f);
+            Game.Tick += high => Emit(high ? Cue.Tick : Cue.Tock,
+                Game.Balance.InTune ? 1f : 1f + Game.Balance.Offset * .23f);
             Volume = PlayerPrefs.GetFloat("LastMinute.Volume", .78f);
             repair.cameraRig.Sensitivity = PlayerPrefs.GetFloat("LastMinute.Sensitivity", 1);
             ui.Initialize(this, Volume, repair.cameraRig.Sensitivity);

@@ -28,6 +28,28 @@ namespace LastMinute.EditorBuild
             Check(circle.Sample(Vector2.right * 20, Vector2.zero, 5) == 0, "Dead zone reset");
             Check(circle.Sample(Vector2.left * 20, Vector2.zero, 5) == 0, "Teleport");
 
+            foreach (int frames in new[] { 30, 60, 120 })
+            {
+                var rate = new CalibrationController();
+                float slow = rate.Offset;
+                for (int i=0;i<frames;i++) rate.Adjust(.87f / frames);
+                Check(rate.InTune && rate.Offset > 0 && rate.Rate == CalibrationController.BeatRate,
+                    "Fine travel at the fast edge of the target");
+                for (int i=0;i<frames;i++) rate.Adjust(-.87f / frames);
+                Check(Mathf.Abs(rate.Offset-slow)<.0001f,"Regulator drift after reversing");
+                rate.Advance(.314f);
+                double phase = rate.Beats;
+                rate.Adjust(.67f);
+                Check(rate.InTune && rate.Offset < 0 && rate.Beats == phase,"Entry reset the escapement");
+                int strikes = 0;
+                for (int i=0;i<frames*3 && !rate.Locked;i++)
+                {
+                    if (rate.Advance(1f / frames)) strikes++;
+                    Check(rate.SettledBeats == strikes && rate.Locked == (strikes == 4),"Off-beat lock");
+                }
+                Check(rate.Locked && strikes == 4 && rate.Offset == 0,"Missed the fourth strike");
+            }
+
             for (int run = 0; run < 4; ++run)
             {
                 var game = new GameProgressManager();
@@ -73,7 +95,8 @@ namespace LastMinute.EditorBuild
                 game.Adjust(1);
                 game.Step(1);
                 game.Adjust(.16f);
-                Check(game.Balance.StableSeconds == 0 && !game.Balance.Locked, "Interrupted adjustment");
+                Check(game.Balance.StableSeconds == 0 && game.Balance.SettledBeats == 0 &&
+                    !game.Balance.InTune && !game.Balance.Locked, "Interrupted adjustment");
                 game.Adjust(-.16f);
                 beats = 0;
                 for (int i = 0; i < 240; ++i) game.Step(1f / 60f);

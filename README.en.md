@@ -12,7 +12,7 @@ Friday, 19 December 2003. You are at Armen’s watch bench in Gyumri. Blowing sn
 
 A gesture unlocks sound in the browser. The pause menu has a master volume slider and an About page with developer contact links. The TV and radio have separate volume controls.
 
-Each visitor has a different knock. Opening the hatch brings in the wind and footsteps in snow. During calibration the wall clock quietens so that you can hear the watch on the mat. Dialogue is subtitled without voice acting.
+Each visitor has a different knock. Opening the hatch brings in the wind and footsteps in snow. During calibration the wall clock, TV and radio quieten so you can hear the watch on the mat. Dialogue is subtitled without voice acting.
 
 - **Windows x64** — Launch `Builds/Windows/Clock Work.exe`. Keep its data folder and libraries with it.
 - **Browser** — Run `Play WebGL.cmd` or `python3 Tools/serve_webgl.py` with Python 3.9 or newer and a WebGL 2 browser. Leave the terminal open during play. The server listens on the local machine and opens a browser tab, usually at [127.0.0.1:1927](http://127.0.0.1:1927/).
@@ -82,7 +82,7 @@ Tap an object and its destination. Hold on a screw, the winding socket or a moun
 - **Gia · 100 rubles.** Flip the digital watch. Unscrew each back screw and click the highlighted tray seat to set it down. Remove the plate, unscrew the stripped battery clamp screw and put it in the tray. Fit the short replacement from Screws and press it five times. Refit the plate, pick each screw up from the tray and click its matching hole. Turn the watch face up.
 - **Seda · 200 rubles.** Lift the bezel and cracked crystal. Turn the crown to find the jam, then remove the bent hand. Install a replacement from Hands and turn the crown past six. Fit a new crystal from Crystals. Return the bezel and press four times, alternating sides.
 - **Astafiy · 100 rubles.** Turn the alarm clock over. Replace the broken winder with the one from Keys. Use the winding key to wind the bell. Tap three times in time with the hammer, turn the clock over, then click the highlighted crown on the right to set the alarm to 6:40.
-- **Gagik · 150 rubles.** Open the latch. The magnifier is optional. Hold the screwdriver on each retaining screw and transfer both to the tray. Use the tweezers to lift the bridge and remove the damaged wheel. Take a replacement from Axles. Hold it over the spindle to align it, then do the same for the bridge. Return and tighten the screws. Hold the winding key on the arbor, release in the green band and use the same screwdriver to slide the regulator sideways. Wait for a steady beat, close the cover. Circular turns also work for the screws and key.
+- **Gagik · 150 rubles.** Open the latch. The magnifier is optional. Hold the screwdriver on each retaining screw and transfer both to the tray. Use the tweezers to lift the bridge and remove the damaged wheel. Take a replacement from Axles. Hold it over the spindle to align it, then do the same for the bridge. Return and tighten the screws. Hold the winding key on the arbor and release in the green band. Use the screwdriver to slide the regulator towards the brighter arrow. Release when the diamond turns green. After four steady ticks, close the cover. Circular turns also work for the screws and key.
 
 </details>
 

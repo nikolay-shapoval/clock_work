@@ -8,6 +8,8 @@ namespace LastMinute
         // A fresh spring reaches the middle of the green band after about 960°.
         public float WindHoldSeconds { get; set; } = 2.8f;
         float steady, motionTravel, alignTime;
+        float trimLoad, centreCooldown;
+        int trimMark;
         bool circular;
         public bool MidGesture => Crystal.Moving || active != Part.None || watch.inspection.Dragging || watch.lid.Moving || Scratches.Active;
         public bool PartsSettling
@@ -135,25 +137,32 @@ namespace LastMinute
             turnAudio = wrongWay = 0;
             Play(Cue.Grip);
             if (id == Part.Arbor) Tell("Turn clockwise. Release in the green band.");
-            else if (id == Part.Adjuster) Tell("Drag sideways until the needle stays in the green.");
+            else if (id == Part.Adjuster)
+            {
+                trimLoad = centreCooldown = 0;
+                trimMark = Mathf.RoundToInt(game.Balance.Offset * CalibrationController.Divisions);
+                hand.Roll = -game.Balance.ScrewAngle;
+                Tell("Drag sideways until the needle stays in the green.");
+            }
             else Tell(Stage == RepairStage.Fasten ? "Hold and circle clockwise." : "Hold and circle anticlockwise.");
         }
 
         void Manipulate(PointerFrame input, float dt)
         {
             focus = active;
+            if (active == Part.Adjuster)
+            {
+                // A short swipe can deliver its last movement on release.
+                if (input.Held || input.Up) Adjust(input,dt);
+                if (input.Up || !input.Held) active = Part.None;
+                return;
+            }
             if (input.Up || !input.Held)
             {
                 if (active == Part.Arbor) FinishWinding();
                 active = Part.None;
                 return;
             }
-            if (active == Part.Adjuster)
-            {
-                Adjust(input);
-                return;
-            }
-
             Vector2 centre = scene.Centre(active);
             bool winding = active == Part.Arbor;
             bool clockwise = winding || Stage == RepairStage.Fasten;
@@ -256,19 +265,40 @@ namespace LastMinute
             }
         }
 
-        void Adjust(PointerFrame input)
+        void Adjust(PointerFrame input, float dt)
         {
             pointer = PointerIcon.Slide;
             float amount = input.Delta.x * cameraRig.Sensitivity / Mathf.Max(105, Mathf.Min(Screen.width,Screen.height) * .34f);
-            float before = game.Balance.Offset;
-            game.Adjust(amount);
             var balance = game.Balance;
-            hand.Roll = -balance.Offset * 110;
-            turnAudio += Mathf.Abs(balance.Offset - before);
-            if (turnAudio > .087f)
+            float before = balance.Offset;
+            bool wasInTune = balance.InTune;
+            game.Adjust(amount);
+            float change = balance.Offset - before;
+            hand.Roll = -balance.ScrewAngle;
+            trimLoad = Mathf.Clamp(trimLoad * Mathf.Exp(-18 * dt) + change * 68, -6, 6);
+            turnAudio -= dt;
+            centreCooldown -= dt;
+
+            // Five degrees per division on the enamel scale. The extra .2
+            // prevents repeated clicks when the pointer rests between marks.
+            float division = balance.Offset * CalibrationController.Divisions;
+            bool stop = Mathf.Abs(balance.Offset) == 1 && change != 0;
+            if (wasInTune != balance.InTune || stop || Mathf.Abs(division - trimMark) >= .7f)
             {
-                turnAudio = 0;
-                Play(Cue.Trim, 1 + balance.Offset * .14f);
+                trimMark = Mathf.RoundToInt(division);
+                if (balance.InTune && !wasInTune && centreCooldown <= 0)
+                {
+                    Play(Cue.OnRate,1.12f);
+                    cameraRig.Nudge(.028f);
+                    trimLoad = -Mathf.Sign(change) * 2.8f;
+                    centreCooldown = .14f;
+                    turnAudio = .06f;
+                }
+                else if (!balance.InTune && turnAudio <= 0)
+                {
+                    Play(Cue.Trim,stop ? .68f : wasInTune ? .80f : 1 + balance.Offset * .21f);
+                    turnAudio = .052f;
+                }
             }
             label = balance.InTune ? "Steady…" : balance.Offset < 0 ? "Slow  ·  slide right" : "Fast  ·  slide left";
         }
