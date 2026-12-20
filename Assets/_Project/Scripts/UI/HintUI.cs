@@ -20,8 +20,9 @@ namespace LastMinute
         Line local;
         bool compact;
         float messageWidth, slideLift;
-        Sprite slideRight, slideLeft, steadyScale, needle;
-        Image sliderNeedle, sliderSettle;
+        Sprite slideRight, slideLeft, steadyScale, needle, beat, socket;
+        Image sliderNeedle;
+        RectTransform sliderSettle;
         readonly Image[] beatMarks = new Image[CalibrationController.RequiredBeats];
         public bool ShowingSlide => sliderNeedle && sliderNeedle.gameObject.activeSelf;
 
@@ -45,18 +46,23 @@ namespace LastMinute
                 slideLeft = GestureGraphics.Slide(-1);
                 steadyScale = GestureGraphics.Slide(0);
                 needle = GestureGraphics.SlideMarker();
+                socket = GestureGraphics.BeatMarker(false);
+                beat = GestureGraphics.BeatMarker(true);
                 sliderNeedle = Marker(cursor.transform,"Calibration needle",needle);
-                sliderNeedle.rectTransform.sizeDelta = Vector2.one*8;
+                sliderNeedle.rectTransform.sizeDelta = Vector2.one*6.8f;
                 sliderNeedle.gameObject.SetActive(false);
-                sliderSettle = Marker(cursor.transform,"Calibration settling",null);
-                sliderSettle.rectTransform.anchoredPosition = Vector2.down*6.6f;
-                sliderSettle.rectTransform.sizeDelta = new Vector2(6f*beatMarks.Length,1);
-                sliderSettle.color = new Color(.15f,.08f,.025f,.92f);
+                sliderSettle = (RectTransform)new GameObject("Calibration settling",typeof(RectTransform)).transform;
+                sliderSettle.SetParent(cursor.transform,false);
+                sliderSettle.anchorMin = Vector2.zero;
+                sliderSettle.anchorMax = Vector2.one;
+                sliderSettle.sizeDelta = Vector2.zero;
                 for (int i=0;i<beatMarks.Length;i++)
                 {
-                    var mark = beatMarks[i] = Marker(sliderSettle.transform,"Beat " + (i+1),needle);
-                    mark.rectTransform.sizeDelta = Vector2.one*5.5f;
-                    mark.rectTransform.anchoredPosition = Vector2.right*(i-(beatMarks.Length-1)*.5f)*6;
+                    var mark = beatMarks[i] = Marker(sliderSettle,"Beat " + (i+1),socket);
+                    var rect = mark.rectTransform;
+                    rect.sizeDelta = Vector2.one*4;
+                    rect.anchorMin = rect.anchorMax = new Vector2(.5f+GestureGraphics.BeatPosition(i),.5f);
+                    rect.anchoredPosition = Vector2.zero;
                 }
                 sliderSettle.gameObject.SetActive(false);
             }
@@ -77,7 +83,7 @@ namespace LastMinute
 
         void OnDestroy()
         {
-            foreach (var sprite in new[] { slideRight, slideLeft, steadyScale, needle })
+            foreach (var sprite in new[] { slideRight, slideLeft, steadyScale, needle, beat, socket })
             {
                 if (!sprite) continue;
                 Destroy(sprite.texture);
@@ -146,8 +152,8 @@ namespace LastMinute
             {
                 sliderNeedle.rectTransform.anchoredPosition = Vector2.right*
                     (cursor.rectTransform.rect.width*GestureGraphics.SlidePosition(balance.Offset));
-                sliderNeedle.color = balance.InTune ? mint : red;
-                sliderNeedle.rectTransform.localScale = Vector3.one*(settling ? 1 + .26f*DrawBeats(balance) : 1);
+                sliderNeedle.color = balance.InTune ? mint : cream;
+                sliderNeedle.rectTransform.localScale = Vector3.one*(settling ? 1 + .10f*DrawBeats(balance) : 1);
                 // Clear the handle once the tip is engaged. Hover still points
                 // at the exact screw, and the touch indicator clears the finger.
                 slideLift = Mathf.MoveTowards(slideLift,adjusting || settling ? 44 : 0,dt*480);
@@ -175,8 +181,9 @@ namespace LastMinute
             {
                 var mark = beatMarks[i];
                 bool struck = i == strikes-1 || balance.Locked;
-                mark.color = i < strikes ? mint : new Color(.62f,.47f,.29f);
-                mark.rectTransform.localScale = Vector3.one*(struck ? 1 + pulse*.38f : 1);
+                mark.sprite = i < strikes ? beat : socket;
+                mark.color = i < strikes ? mint : cream;
+                mark.rectTransform.localScale = Vector3.one*(struck ? 1 + pulse*.18f : 1);
             }
             return pulse;
         }
