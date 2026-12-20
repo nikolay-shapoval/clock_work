@@ -108,4 +108,6 @@ For hosting, serve the contents of `Builds/WebGL` over HTTP or HTTPS with `Conte
 
 **Tools → Clock Work → Tests** runs scene validation, scheduling checks, repair logic tests and a five-customer Play Mode walkthrough. The [gameplay scripts](Assets/_Project/Scripts), [procedural builders](Assets/_Project/Editor), [translations](Assets/_Project/Scripts/Localization/WorkshopLanguage.cs) and [font licences](Assets/_Project/Fonts) ship with the project. The workshop models were made for this game. The seven television programmes use supplied recordings.
 
+[WorkshopEffects.cs](Assets/_Project/Scripts/Shift/WorkshopEffects.cs) emits cabinet dust, wood fibres and a brief flurry at the window. An optional 4×4 Wallcoeur flipbook adds a curl to the dust. Place `DriftSmokeLil.png` in `Assets/_Project/Resources` and set Max Size to 256. Git and the Unity source archive omit this texture. All three effects work without it.
+
 The [sound cue sheet](Docs/AudioSources.csv) lists the source recordings from Boom and Sonniss, excerpts and layers for each effect. Replace a [processed WAV](Assets/_Project/Audio/Opening) in place, keeping its filename and adjacent `.meta` file.

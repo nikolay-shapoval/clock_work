@@ -131,6 +131,7 @@ python3 Tools/serve_webgl.py
 - [Opening](Assets/_Project/Scripts/Opening) управляет приёмом, оплатой, броском и выдачей. [TV](Assets/_Project/Scripts/Opening/TV) управляет приёмником и выбирает проигрыватель.
 - [Editor/Art](Assets/_Project/Editor/Art) создаёт геометрию, поверхности, оформление и освещение до сборки игры.
 - [Scripts/Core](Assets/_Project/Scripts/Core) управляет сеансом и допустимыми действиями. [Interaction](Assets/_Project/Scripts/Interaction) обрабатывает луч камеры, перемещение, поворот и посадочные места.
+- [WorkshopEffects.cs](Assets/_Project/Scripts/Shift/WorkshopEffects.cs) создаёт пыль над телевизором, стружку и снег у створки. Для дополнительного завитка пыли можно положить атлас Wallcoeur `DriftSmokeLil.png` (4×4) в `Assets/_Project/Resources` и выставить Max Size 256. Исходный атлас исключён из Git и архива проекта. Без него все три эффекта работают.
 - [Gameplay](Assets/_Project/Scripts/Gameplay) связывает жесты с этапами ремонта. [Watch](Assets/_Project/Scripts/Watch) анимирует отдельные части часов.
 - [WorkshopLanguage.cs](Assets/_Project/Scripts/Localization/WorkshopLanguage.cs) содержит тексты на обоих языках. Проверка сцены контролирует наличие глифов в шрифтах.
 - В [карте звуков](Docs/AudioSources.csv) указаны исходные записи из библиотек Boom и Sonniss, отрезки и слои для каждого эффекта. Готовые [звуки](Assets/_Project/Audio/Opening) хранятся в проекте. Для замены сохраните имя WAV и соседний файл `.meta`.

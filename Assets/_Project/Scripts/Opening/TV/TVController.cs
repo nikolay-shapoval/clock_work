@@ -115,9 +115,11 @@ namespace LastMinute
             }
         }
 
+        public event System.Action Struck;
         public void Strike()
         {
             sound.Play(VisitSound.TvTap,.96f);
+            Struck?.Invoke();
             if (!Power) return;
             strikeSteps = (strikeSteps+1)%ReceptionLevels;
             impactNoise = .38f;

@@ -26,6 +26,7 @@ namespace LastMinute
         WorkbenchCameraController cameraRig;
         InteractionManager scene;
         ToolController hand;
+        WorkshopEffects effects;
         Predicate<Part> allowed;
         WorkOrder Active => Storage.Active;
         RepairKit Kit => Storage.Kit;
@@ -64,6 +65,7 @@ namespace LastMinute
             Day = new ShiftSchedule(profiles,orders,
                 seed == 0 ? Guid.NewGuid().GetHashCode() : seed,seed == 0 ? PlayerPrefs.GetInt(Last,-1) : -1,opening.firstKnock);
             winter.Initialize(opening,profiles);
+            effects = new WorkshopEffects(transform,opening,repair.Scratches);
             ledger.Initialize(Day,cameraRig,opening.sound);
             repair.PrepareCrystal(game);
             cabinet.Initialize(game,profiles);
@@ -74,6 +76,8 @@ namespace LastMinute
             scene[Part.Customer].feedback.surfaces = Array.Empty<Renderer>();
             scene[Part.Offer].feedback.surfaces = Array.Empty<Renderer>();
         }
+
+        void OnDestroy() => effects?.Detach();
 
         public void Begin()
         {
@@ -178,6 +182,7 @@ namespace LastMinute
             bool frozen = opening.Catching;
             if (!wasCatching && !frozen)
             {
+                effects.Step(dt);
                 bool servicing = opening.Serving;
                 // Leave room for the escapement without touching either volume dial.
                 bool listening = !servicing && Storage.Pocket && manager.Game.ShowingRate &&

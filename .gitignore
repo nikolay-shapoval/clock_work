@@ -7,6 +7,9 @@
 /.artifacts/
 /MemoryCaptures/
 /Recordings/
+# Optional local flipbook from Wallcoeur. Only ship the compiled effect.
+/Assets/_Project/Resources/DriftSmokeLil.png
+/Assets/_Project/Resources/DriftSmokeLil.png.meta
 .vs/
 .idea/
 *.csproj

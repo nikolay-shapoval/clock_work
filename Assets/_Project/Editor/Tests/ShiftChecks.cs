@@ -192,6 +192,11 @@ namespace LastMinute.EditorBuild
             public void DeskFeedback()
             {
                 Rest(1.2f);
+                ParticleSystem Effect(string name) => Shift.transform.Find(name).GetComponent<ParticleSystem>();
+                var dust = Effect("Cabinet dust");
+                var chips = Effect("Wood fibres");
+                var snow = Effect("Sill flurry");
+                Check(dust.particleCount+chips.particleCount+snow.particleCount==0,"Idle workshop emitted contact effects");
                 Shot("Wiring");
                 Escape();
                 var ui = manager.ui;
@@ -210,7 +215,19 @@ namespace LastMinute.EditorBuild
                 var rest = tv.localRotation;
                 Tap(Part.TVCabinet,.01f);
                 Check(Quaternion.Angle(rest,tv.localRotation)>1,"Cabinet did not react");
+                int lifted = dust.particleCount;
+                Check(lifted>0 && lifted<=12,"Cabinet failed to lift dust");
+                Rest(.21f);
+                Shot("VentDust");
+                Escape();
+                float paused = dust.time;
                 Rest(.6f);
+                Check(dust.time==paused,"Cabinet dust moved during pause");
+                Escape();
+                Tap(Part.TVCabinet,.01f);
+                Check(dust.particleCount<=lifted,"Rapid knocks stacked dust clouds");
+                Rest(1.1f);
+                Check(dust.particleCount==0,"Cabinet dust lingered");
                 Check(Quaternion.Angle(rest,tv.localRotation)<.1f,"Cabinet drifted after impact");
                 Tap(Part.Coffee,.79f);
                 Shot("CupInterior");
@@ -224,15 +241,28 @@ namespace LastMinute.EditorBuild
                 for (int i=1;i<=45;i++) Step(Wood(-1+i*.047f),held:true);
                 Check(scratches.Active && scratches.Marks>36 && Vector3.Distance(
                     Scene[Part.Driver].transform.position,scratches.Tip.position)<.01f,"Tip is not following wood");
+                Check(chips.particleCount>0,"No wood lifted from cut");
                 Shot("ScratchedWood");
                 int count = scratches.Marks;
-                for (int i=0;i<15;i++) Step(last,held:true);
-                Check(count==scratches.Marks,"Stationary driver kept scraping");
+                for (int i=0;i<1f/Dt;i++) Step(last,held:true);
+                Check(count==scratches.Marks && chips.particleCount==0,"Stationary driver kept scraping");
                 Step(last,up:true);
                 Check(!scratches.Active,"The scratch did not stop");
                 Step(Scene.Project(Vector3.zero),true,true);
-                Check(!scratches.Active,"Cut into the mat");
-                Debug.Log("[TLM] Paused About, TV impact, coffee, scratch contact, release and mat protection passed.");
+                Check(!scratches.Active && chips.particleCount==0,"Cut into the mat");
+                Step(last,up:true);
+                Step(last,rightDown:true);
+                Step(last,rightUp:true);
+                WaitFor(VisitStage.Knocking,10);
+                Rig.To(ViewMode.Room);
+                Rest(1.1f);
+                Check(snow.particleCount==0,"Snow entered the shut window");
+                Tap(Part.Handle,.46f);
+                Check(snow.particleCount>0 && Intro.hatch.Angle>.24f,"Opening the sash missed the gust");
+                Shot("SillFlurry");
+                Rest(1.3f);
+                Check(snow.particleCount==0 && Intro.hatch.Angle>.99f,"Flurry continued with the hatch open");
+                Debug.Log("[TLM] Paused About, cabinet dust, coffee, wood contact, mat protection and window gust passed.");
             }
 
             public void CollectionPayment()

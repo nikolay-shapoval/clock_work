@@ -11,6 +11,7 @@ namespace LastMinute
         public Transform Tip { get; private set; }
         public bool Active { get; private set; }
         public int Marks { get; private set; }
+        public event System.Action<Vector3,Vector3> CutMade;
         const int Capacity = 1024;
         readonly Vector3[] vertices = new Vector3[Capacity*6];
         Mesh marks;
@@ -101,6 +102,7 @@ namespace LastMinute
                 motion = length/Mathf.Max(.001f,dt);
                 float width = Mathf.Lerp(.008f,.014f,Mathf.Clamp01(motion/6));
                 Cut(last,point,width);
+                CutMade?.Invoke(last,point);
                 last = point;
             }
             speed = Mathf.Lerp(speed,Mathf.Min(motion,10),1-Mathf.Exp(-dt*38));
