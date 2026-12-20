@@ -8,6 +8,8 @@ Friday, 19 December 2003. You are at Armen’s watch bench in Gyumri. Blowing sn
 
 ![A visitor at the window](Docs/Images/visitor.png)
 
+[Download your local play history](https://nikolay-shapoval.github.io/clock_work/?logs=1) · [Play without sharing gameplay statistics](https://nikolay-shapoval.github.io/clock_work/?stats=off)
+
 ## Play
 
 A gesture unlocks sound in the browser. The pause menu has a master volume slider and an About page with developer contact links. The TV and radio have separate volume controls.

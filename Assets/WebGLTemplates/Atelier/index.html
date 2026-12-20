@@ -23,6 +23,9 @@
       pointer-events:none; transition:opacity .62s ease; text-align:center }
     #lobby::before,#lobby::after { content:''; position:absolute; inset:18px; border:1px solid #9670444d }
     #lobby::after { inset:23px; border-color:#96704422 }
+    #lobby a { pointer-events:auto; position:relative; z-index:1; padding:12px;
+      font:16px/1.35 system-ui,sans-serif; text-underline-offset:4px; color:#f5d399 }
+    #lobby a.privacy { position:absolute; bottom:max(22px,env(safe-area-inset-bottom)); font-size:13px }
     h1 { margin:24px 0 20px; font-size:clamp(21px,3.8vw,54px); font-weight:400; letter-spacing:.14em;
       text-transform:uppercase; text-indent:.14em; text-shadow:0 2px 30px #eeb64728 }
     p { font:12px/1.7 system-ui,sans-serif; color:#ceb48a; max-width:36em; padding:0 28px;
@@ -51,6 +54,7 @@
     <div id="track"><div id="progress"></div></div>
     <p id="status">Opening the workshop…</p>
   </div>
+  <script src="journal.js"></script>
   <script>
     const canvas = document.getElementById("unity-canvas");
     const lobby = document.getElementById("lobby");
@@ -100,10 +104,13 @@
         setTimeout(() => lobby.remove(), 640);
       }).catch(failed);
     }
-    if (location.protocol === "file:") {
+    if (window.ClockWorkJournal && window.ClockWorkJournal.exportMode) {
+      window.ClockWorkJournal.showExport(lobby,russian);
+    } else if (location.protocol === "file:") {
       failed(russian ? "Запустите Play WebGL или откройте папку через локальный HTTP-сервер." :
         "Use Play WebGL or serve this folder over HTTP to open the workshop.");
     } else {
+      if (window.ClockWorkJournal) window.ClockWorkJournal.showNotice(lobby,russian);
       const script = document.createElement("script");
       script.src = "Build/{{{ LOADER_FILENAME }}}";
       script.onerror = () => failed(russian ? "Не удалось загрузить мастерскую. Обновите страницу." :

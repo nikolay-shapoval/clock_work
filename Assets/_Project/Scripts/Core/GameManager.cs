@@ -21,6 +21,7 @@ namespace LastMinute
         public event Action<Session> SessionChanged;
         public float Volume { get; private set; }
         public bool AudioUnlocked { get; private set; }
+        ShiftJournal journal;
         float elapsed;
         Session previous;
         bool showTitleOnLoad;
@@ -58,6 +59,7 @@ namespace LastMinute
             opening.Initialize(this);
             shift.Initialize(this);
             Controls = new WorkshopControls(this);
+            journal = new ShiftJournal(this);
             if (!showTitleOnLoad) shift.Begin();
             Change(showTitleOnLoad ? Session.Title : Session.Arrival);
         }
@@ -82,11 +84,15 @@ namespace LastMinute
             if (next == Session.Ending || next == Session.Reloading || next == Session.Title)
                 repair.Radio.SwitchOff();
             else repair.Radio.Pause(paused || opening.Catching);
+            journal.Change(next);
             SessionChanged?.Invoke(next);
         }
 
+        void OnApplicationQuit() => journal?.Stop("quit");
+
         void OnDestroy()
         {
+            journal?.Stop("closed");
             Controls?.Dispose();
             Cursor.visible = true;
             AudioListener.pause = false;
@@ -107,6 +113,7 @@ namespace LastMinute
 
         public void Step(PointerFrame input, float dt)
         {
+            journal.Input(input);
             if (!AudioUnlocked && (input.Down || input.RightDown || input.Escape || input.Activate))
             {
                 AudioUnlocked = permittedAudio = true;
@@ -149,6 +156,7 @@ namespace LastMinute
                 case Session.Arrival:
                 case Session.Playing:
                     shift.Step(input,dt);
+                    journal.Observe();
                     if (State == Session.Arrival && shift.StartedWork) Change(Session.Playing);
                     if (shift.Finished)
                     {
@@ -214,6 +222,7 @@ namespace LastMinute
         void Reload(bool title)
         {
             if (State == Session.Reloading) return;
+            journal.Stop(title ? "title" : "restart");
             titleRequested = title;
             PlayerPrefs.Save();
             Change(Session.Reloading);
