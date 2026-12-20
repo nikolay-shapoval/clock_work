@@ -11,7 +11,6 @@ namespace LastMinute
         int beatIndex, lastHit;
         bool ringing;
         Transform windingContact;
-        GameObject crownGlow;
         Quaternion lastStrikePose;
         protected override float CarryHeight => 1.17f;
         public override Part RequiredTool => StepId == JobStep.WindAlarm ? Part.Key : Part.None;
@@ -29,15 +28,10 @@ namespace LastMinute
             focus.localPosition = new Vector3(0,.061f,.32f);
             target.focus = focus;
             target.feedback.surfaces = hammer.GetComponentsInChildren<MeshRenderer>(true);
-            var disc = game.repair.scene[Part.Cover].transform.Find("Crystal").GetComponent<MeshFilter>().sharedMesh;
-            // The final control is the small knurled wheel beside the dial.
-            // Keep the halo parallel to the dial, independent of the wheel's roll.
-            crownGlow = TargetGlow.Create(body,disc,setting.localPosition+new Vector3(.025f,.153f,-.045f),.154f);
         }
 
         public override void Suspend()
         {
-            crownGlow.SetActive(false);
             if (StepId == JobStep.Rhythm) RestartBeat();
         }
 
@@ -134,7 +128,6 @@ namespace LastMinute
                     Enter(JobStep.SetAlarm);
                     break;
                 case JobStep.SetAlarm:
-                    crownGlow.SetActive(false);
                     effects.Glint(setting,.115f,.28f);
                     Finish();
                     break;
@@ -143,8 +136,6 @@ namespace LastMinute
 
         protected override void Animate(float dt)
         {
-            bool guide = StepId == JobStep.SetAlarm;
-            if (crownGlow.activeSelf != guide) crownGlow.SetActive(guide);
             seconds.localRotation = Quaternion.Euler(0,Mathf.Floor(order.ServiceTime)*6,0);
             if (StepId == JobStep.RemoveFault)
                 broken.localRotation = Quaternion.Euler(0,78*age+33*Mathf.Sin(5*age),0);
