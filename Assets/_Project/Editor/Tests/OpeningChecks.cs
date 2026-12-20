@@ -8,6 +8,67 @@ namespace LastMinute.EditorBuild
     {
         sealed partial class MousePath
         {
+            public void SuspendedCatch(bool miss)
+            {
+                Window(Client.Gagik);
+                WaitFor(VisitStage.Payment,7);
+                Rest(.55f);
+                Tap(Part.Banknotes,.01f);
+                var watch = Scene[Part.Watch];
+                float radius = watch.minimumRadius;
+                WaitFor(VisitStage.Suspended,3);
+                var centre = At(Part.Watch);
+                float initial = watch.minimumRadius;
+                var start = Rig.transform.position;
+                var pose = watch.transform.position;
+                var hand = Intro.visitor.toss.wrist.position;
+                float snow = Shift.winter.Elapsed;
+                float tv = Intro.television.SignalTime;
+                Shot("StillStart");
+                Step(Vector2.one*6);
+                Rest(.26f);
+                var beat = Shader.GetGlobalVector("_TLMCatchBeat");
+                Check(beat.y>.05f && beat.z==0,"Catch pulse or initial aim");
+                Check(Vector3.Distance(start,Rig.transform.position)>.25f && watch.minimumRadius>initial,
+                    "Lens and click radius failed to advance together");
+                Shot("StillEarly");
+                Rest(.54f);
+                Shot("StillMiddle");
+                if (!miss)
+                {
+                    Step(centre);
+                    Rest(.19f);
+                    var locked = Shader.GetGlobalVector("_TLMCatchBeat");
+                    Check(locked.z>.98f && Shift.Focus==Part.Watch,"No catch approach feedback");
+                    Shot("StillLocked");
+                    var eye = Rig.transform.position;
+                    Escape(); Rest(3.2f); Escape();
+                    Check(eye==Rig.transform.position && locked==Shader.GetGlobalVector("_TLMCatchBeat"),
+                        "Pause advanced the player's view or heartbeat");
+                }
+                else Click(Vector2.one*6);
+                Rest(miss ? 1.51f : .91f);
+                Check(Intro.Catching && Shift.winter.Elapsed==snow && Intro.television.Suspended &&
+                    Intro.television.SignalTime==tv && watch.transform.position==pose &&
+                    hand==Intro.visitor.toss.wrist.position,"The frozen workshop advanced");
+                Check(Vector2.Distance(centre,At(Part.Watch))<1,"Catch moved under a stationary cursor");
+                Shot("StillLate");
+                if (miss) Rest(.22f);
+                else Click(centre+Vector2.right*(initial*.92f*InteractionManager.UIScale));
+                Check(!Intro.stop.Active && !Intro.television.Suspended && watch.minimumRadius==radius &&
+                    Intro.delivery.Outcome==(miss ? Handoff.DroppedAndDamaged : Handoff.CaughtCleanly),
+                    "Catch target or release");
+                Rest(.14f);
+                Shot(miss ? "StillFalling" : "StillTaken");
+                Rest(.86f);
+                Check(Shift.winter.Elapsed>snow && Intro.television.SignalTime>tv &&
+                    Shader.GetGlobalFloat("_TLMStillness")==0 && Shader.GetGlobalVector("_TLMCatchBeat")==Vector4.zero,
+                    "Catch effect did not release");
+                Write();
+                Check(Current.Pocket && Intro.delivery.cracks.gameObject.activeSelf==miss,"Catch handoff");
+                Debug.Log("[TLM] Frozen world, moving lens, stable target, pulse and handoff: "+Intro.delivery.Outcome);
+            }
+
             void WaitFor(VisitStage goal, float seconds)
             {
                 for (int i=0; i<seconds/Dt && manager.opening.Stage != goal; ++i) Step(last);

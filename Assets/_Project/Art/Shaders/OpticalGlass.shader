@@ -27,6 +27,7 @@ Shader "The Last Minute/Optical Glass"
                 float4 _ContactOrigin, _ContactSweep;
             CBUFFER_END
             #include "ContactLight.hlsl"
+            #include "Stillness.hlsl"
             struct V { float4 pos : SV_POSITION; float2 disk : TEXCOORD0; float2 middle : TEXCOORD1; float drift : TEXCOORD2; float3 world : TEXCOORD3; };
             V Vert(float3 v: POSITION)
             {
@@ -59,6 +60,19 @@ Shader "The Last Minute/Optical Glass"
                 if (_Power < 1.01)
                 {
                     half reflection = ContactLight(input.world);
+                    UNITY_BRANCH if (_TLMStillness > 0)
+                    {
+                        // The reflected window travels across the curved glass
+                        // as the viewer leans in. Keep the hands legible.
+                        float t = _TLMCatchBeat.x;
+                        float band = input.disk.x - .37*input.disk.y + 1.18
+                            - 2.71*t - .19*_TLMCatchBeat.z;
+                        float pane = 1-smoothstep(.03,.24,abs(band));
+                        float edgeLight = 1-smoothstep(.0,.046,abs(band+.275));
+                        float rim = smoothstep(.58,.98,r);
+                        reflection += CaseLight(input.world)*(.36*pane+.44*edgeLight+
+                            rim*(.20*_TLMCatchBeat.y+.29*_TLMCatchBeat.z));
+                    }
                     return half4(_Tint.rgb*1.6 + reflection*half3(.94,.99,1), saturate(shine*.67+.013+reflection*.39));
                 }
                 return half4(surface*edge*half3(.97,.997,1.07)+_Tint.rgb*shine,1);

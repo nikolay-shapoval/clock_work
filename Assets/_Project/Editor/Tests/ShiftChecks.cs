@@ -35,7 +35,8 @@ namespace LastMinute.EditorBuild
         }
 
         static int Scenario => (Flag("-twoOrders") || Flag("-digitalManual")) ? 0 : (Flag("-shortShift") || Flag("-strap") || Flag("-visitorVisual")) ? 1 :
-            Flag("-alarm") ? 3 : (Flag("-pocket") || Flag("-quickIteration") || Flag("-glass") || Flag("-guestProps")) ? 4 : Flag("-switch") ? 5 : Flag("-devices") ? 6 : Flag("-keyboard") ? 7 : Flag("-pad") ? 8 : 2;
+            Flag("-alarm") ? 3 : (Flag("-pocket") || Flag("-quickIteration") || Flag("-glass") || Flag("-guestProps") ||
+            Flag("-catchFocus") || Flag("-catchMiss")) ? 4 : Flag("-switch") ? 5 : Flag("-devices") ? 6 : Flag("-keyboard") ? 7 : Flag("-pad") ? 8 : 2;
 
         static IEnumerator RunChecks()
         {
@@ -51,6 +52,11 @@ namespace LastMinute.EditorBuild
                 yield return null;
             }
             var replay = new MousePath(manager);
+            if (Flag("-catchFocus") || Flag("-catchMiss"))
+            {
+                replay.SuspendedCatch(Flag("-catchMiss"));
+                yield break;
+            }
             if (Flag("-deskFeedback"))
             {
                 replay.DeskFeedback();

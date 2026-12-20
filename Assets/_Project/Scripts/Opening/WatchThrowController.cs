@@ -92,9 +92,7 @@ namespace LastMinute
         public void Suspend()
         {
             Fly(FlightTime);
-            var centre = lens.WorldToScreenPoint(target.Centre);
-            var edge = lens.WorldToScreenPoint(target.Centre + lens.transform.right*.85f);
-            target.minimumRadius = Mathf.Max(69,Vector2.Distance(centre,edge)/InteractionManager.UIScale);
+            Physics.SyncTransforms();
             sound.Play(VisitSound.Suspend);
         }
 

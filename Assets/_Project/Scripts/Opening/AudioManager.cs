@@ -20,7 +20,7 @@ namespace LastMinute
         public AudioClip[] clips;
         public AudioSource window, counter, receiver, speaker, hiss;
         GameManager owner;
-        AudioSource wind, room, menu, scrape;
+        AudioSource wind, room, menu, scrape, pulse;
         readonly AudioSource[] voices = new AudioSource[8];
         int nextVoice;
 
@@ -40,6 +40,10 @@ namespace LastMinute
             menu.playOnAwake = false;
             menu.spatialBlend = 0;
             menu.ignoreListenerPause = true;
+            pulse = gameObject.AddComponent<AudioSource>();
+            pulse.playOnAwake = false;
+            pulse.spatialBlend = 0;
+            pulse.clip = Resources.Load<AudioClip>("Catch pulse");
             scrape = Loop(counter,clips[(int)VisitSound.Scrape],.45f);
             for (int i=0;i<voices.Length;i++)
             {
@@ -166,9 +170,24 @@ namespace LastMinute
 
         public void Wind(float opening, bool frozen, float dt)
         {
+            if (!frozen && pulse.isPlaying)
+            {
+                pulse.volume = Mathf.MoveTowards(pulse.volume,0,dt*9);
+                if (pulse.volume == 0) pulse.Stop();
+            }
             bool audible = Ready && !frozen;
             Fade(wind,audible ? Mathf.Lerp(.032f,.316f,opening) : 0,dt*(frozen ? 2.8f : .76f));
             Fade(room,audible ? Mathf.Lerp(.112f,.065f,opening) : 0,dt*(frozen ? 1.35f : .13f));
+        }
+
+        // The listener's heartbeat shares the pause state and master volume.
+        // No scheduled audio can leak past an early catch or a restart.
+        public void Heartbeat(float urgency)
+        {
+            if (!Ready || !pulse.clip) return;
+            pulse.pitch = Mathf.Lerp(.91f,1.14f,urgency);
+            pulse.volume = Mathf.Lerp(.51f,.72f,urgency);
+            pulse.Play();
         }
 
         public void StopWind()

@@ -52,7 +52,7 @@ namespace LastMinute
         HintUI hints;
         float age, repeated, attention;
         bool started, spoke, angryReply, shutting, walletShown, watchTapped;
-        Vector3 dialScale, handoffPosition, handoffScale;
+        Vector3 handoffPosition, handoffScale;
         Quaternion handoffRotation;
         Line last;
 
@@ -62,7 +62,6 @@ namespace LastMinute
             repair = session.repair;
             scene = repair.scene;
             hints = repair.hints;
-            dialScale = hints.dial.transform.localScale;
             visitor.gameObject.SetActive(false);
             payment.Clear();
             sound.Initialize(session);
@@ -72,6 +71,7 @@ namespace LastMinute
             repair.Coffee.Initialize(sound);
             repair.Scratches.Initialize(sound);
             delivery.Initialize(scene);
+            stop.Initialize(scene,sound);
             repair.cameraRig.To(ViewMode.Room);
             repair.cameraRig.Step(4,RepairStage.Examine,false,false);
         }
@@ -170,7 +170,6 @@ namespace LastMinute
                 case VisitStage.Reaction:
                     stop.Release();
                     hints.Clear();
-                    hints.dial.transform.localScale = dialScale;
                     break;
                 case VisitStage.Booking:
                     book.Invite(Order);
@@ -322,13 +321,7 @@ namespace LastMinute
                     break;
             }
 
-            if (Catching)
-            {
-                float radius = scene[Part.Watch].minimumRadius * InteractionManager.UIScale;
-                float scale = Mathf.Clamp(radius/(70*Mathf.Max(.1f,hints.canvas.scaleFactor)),1,2.95f);
-                hints.dial.transform.localScale = dialScale*scale;
-                hints.TurnGuide(scene.Centre(Part.Watch),1-age/WatchThrowController.CatchTime,true,"CATCH!",false);
-            }
+            if (Catching) stop.FrameCatch(age,dt,input.Position,Focus == Part.Watch);
             float aim = Stage == VisitStage.Windup || Stage == VisitStage.Flight || Catching ? 1 :
                 Stage == VisitStage.Reaction ? 1-Mathf.SmoothStep(0,1,age/1.35f) :
                 Stage == VisitStage.Leaving ? 0 : .08f;
