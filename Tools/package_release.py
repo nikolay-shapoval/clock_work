@@ -50,7 +50,7 @@ def project():
         sys.exit("Generate the Workshop scene first.")
     for folder in ("Assets", "Packages", "ProjectSettings", "Docs"):
         for file in files_in(ROOT / folder):
-            if file.name in ("DriftSmokeLil.png", "DriftSmokeLil.png.meta"):
+            if file.name in ("DriftSmokeLil.png", "DriftSmokeLil.png.meta", "Contact strokes.tga", "Contact strokes.tga.meta"):
                 continue
             yield file, file.relative_to(ROOT)
     for file in sorted((ROOT / "Tools").glob("*.py")):

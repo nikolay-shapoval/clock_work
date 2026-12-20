@@ -43,6 +43,7 @@ namespace LastMinute
                 .IntersectRay(scene.view.ScreenPointToRay(input.Position));
             bool close = point && (inTray || point.InReach(scene.view, input.Position));
             bool angle = close && point.Aligned(hand.Orientation);
+            bool tryingToAlign = alignTime > 0;
             if (!close || angle || !input.Held || input.RightHeld) alignTime = 0;
             else if (!point.Aligned(hand.Orientation))
             {
@@ -57,7 +58,7 @@ namespace LastMinute
                     return;
                 }
             }
-            bool release = input.Down || input.Up && dragging && !fromTurn;
+            bool release = input.Down || input.Up && (dragging || tryingToAlign && close) && !fromTurn;
             if (input.Up)
             {
                 grabbed = dragging = fromTurn = false;
@@ -75,8 +76,11 @@ namespace LastMinute
             pointer = close || dragging ? PointerIcon.Invalid : PointerIcon.Hold;
             if (close)
             {
+                pointer = PointerIcon.Rotate;
                 bool clockwise = point.AngularError(hand.Orientation) < 0;
                 label = clockwise ? "Scroll up to align" : "Scroll down to align";
+                // A press starts assisted alignment. Judge the angle on release.
+                if (!input.Up) return;
             }
             if (!release) return;
             if (close)
@@ -102,29 +106,47 @@ namespace LastMinute
                 Crystal.Install();
                 preview = null;
                 grabbed = dragging = false;
-                cameraRig.Nudge(.04f);
                 return;
             }
             if (!game.Place(part, point.destination)) return;
-            hand.Deposit(point.Anchor);
+            hand.Deposit(point.Anchor,contact:point.destination == Part.Tray ? InTray : Seated);
             preview = null;
             grabbed = dragging = false;
-            cameraRig.Nudge(.045f);
             if (point.destination == Part.Tray)
             {
-                Play(Cue.Tink, WorkshopText.Screw(part) ? 1.22f : .84f);
                 if (part == Part.Bridge || Stage == RepairStage.LiftBridge) hand.ReturnAll();
             }
             else if (WorkshopText.Screw(part))
             {
-                Play(Cue.ScrewIn);
                 Tell("Hold the screw and circle clockwise to tighten.");
             }
-            else
+            else hand.ReturnAll();
+        }
+
+        void InTray(DraggableObject item)
+        {
+            Play(Cue.Tink,WorkshopText.Screw(item.GetComponent<Interactable>().id) ? 1.22f : .84f);
+        }
+
+        void Seated(DraggableObject item)
+        {
+            Part part = item.GetComponent<Interactable>().id;
+            if (WorkshopText.Screw(part))
             {
-                Play(part == Part.SpareGear ? Cue.Seat : Cue.Bridge);
-                hand.ReturnAll();
+                Play(Cue.ScrewIn);
+                return;
             }
+            bool wheel = part == Part.SpareGear;
+            Play(wheel ? Cue.Seat : Cue.Bridge);
+            cameraRig.Nudge(.045f);
+            Effects.Glint(item.transform,wheel ? .235f : .45f);
+            if (wheel)
+            {
+                watch.EngageWheel();
+                Effects.Snap(item.transform,new Vector3(.03f,.065f,.045f),new Vector3(.58f,0,1),.18f);
+            }
+            else
+                Effects.Snap(item.transform,new Vector3(.078f,.071f,0),Vector3.right,.15f);
         }
 
         void BeginTurn(Part id)
@@ -206,6 +228,7 @@ namespace LastMinute
             hints.TurnGuide(centre, clockwise ? 1 - lift : lift, clockwise,
                 clockwise ? "CLOCKWISE" : "ANTICLOCKWISE", false);
             if (!done) return;
+            Effects.Fastener(scene[active].transform,clockwise);
             if (clockwise)
             {
                 Play(Cue.Lock);
@@ -257,6 +280,11 @@ namespace LastMinute
             {
                 Play(Cue.Lock);
                 hand.ReturnAll();
+                // Carry the first impulse from the barrel through the train.
+                Effects.Glint(scene[Part.Barrel].transform,.323f,.22f);
+                Effects.Glint(scene[Part.Centre].transform,.221f,.22f,.085f);
+                Effects.Glint(scene[Part.SpareGear].transform,.235f,.22f,.15f);
+                Effects.Glint(watch.balance,.265f,.29f,.22f);
             }
             else
             {

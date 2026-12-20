@@ -15,6 +15,7 @@ namespace LastMinute
         public HintUI hints;
         public RadioController Radio { get; private set; }
         public PocketCrystalRepair Crystal { get; private set; }
+        internal RepairEffects Effects { get; private set; }
         RemoteController remote;
         public TelevisionControls TVControls { get; private set; }
         public DeskLampController Lamp { get; private set; }
@@ -39,6 +40,7 @@ namespace LastMinute
 
         public void Initialize(GameProgressManager progress, RemoteController handset, TelevisionControls television)
         {
+            Effects = new RepairEffects(transform);
             game = progress;
             remote = handset;
             TVControls = television;
@@ -53,6 +55,8 @@ namespace LastMinute
             Scratches = Lamp.GetComponentInParent<DeskScratchController>();
             hints.Clear();
         }
+
+        void OnDestroy() => Effects?.Dispose();
 
         public void PresentRunning(float seconds) =>
             watch.hands.Set(Math.Floor(game.Balance.Beats)+Mathf.Max(0,seconds)*CalibrationController.BeatRate);
@@ -83,6 +87,7 @@ namespace LastMinute
             {
                 Cancel();
                 Play(Cue.Tuned);
+                Effects.Glint(watch.balance,.265f,.35f);
                 cameraRig.Nudge(.055f);
             }
             if (stage == RepairStage.Closing)
@@ -126,6 +131,12 @@ namespace LastMinute
             hand.Step(input.Position, lockPoint, preview, dt, Scratches.Active, active == Part.Adjuster ? trimLoad : 0);
             scene.Step(focus, dt);
             watch.Step(game, dt);
+            if (watch.lid.JustClosed && Stage == RepairStage.Closing)
+            {
+                Effects.Snap(watch.lid.latch,new Vector3(.066f,.17f,0),Vector3.right,.18f);
+                Crystal.Reflect();
+                cameraRig.Nudge(.058f);
+            }
             watch.inspection.Step(dt);
             gauge.Step(game, dt);
             cameraRig.Step(dt, Stage, hand.Busy, hand.Tool == Part.Loupe);

@@ -7,9 +7,11 @@
 /.artifacts/
 /MemoryCaptures/
 /Recordings/
-# Optional local flipbook from Wallcoeur. Only ship the compiled effect.
+# Local VFX sheets (Wallcoeur and Vefects). Only ship the compiled effects.
 /Assets/_Project/Resources/DriftSmokeLil.png
 /Assets/_Project/Resources/DriftSmokeLil.png.meta
+/Assets/_Project/Resources/Contact strokes.tga
+/Assets/_Project/Resources/Contact strokes.tga.meta
 .vs/
 .idea/
 *.csproj

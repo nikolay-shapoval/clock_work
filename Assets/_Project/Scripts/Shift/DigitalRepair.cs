@@ -9,6 +9,7 @@ namespace LastMinute
         public Transform lid, lidSeat, lidTray, ruined, scrap, mount, clamp;
         public GameObject digits, colon;
         public TextMeshPro time;
+        const float ClampTravel = .109f;
         int removed, looseBolts;
         int carriedBolt = -1;
         bool carryingOut;
@@ -26,6 +27,7 @@ namespace LastMinute
         public override Part RequiredTool => StepId == JobStep.Unscrew || StepId == JobStep.Refit ||
             StepId == JobStep.Press || StepId == JobStep.RemoveFault ? Part.Driver : Part.None;
         protected override float CarryHeight => carriedBolt >= 0 ? 1.02f : base.CarryHeight;
+        protected override float SpareRadius => .085f;
 
         public override void Initialize(GameManager game)
         {
@@ -168,7 +170,7 @@ namespace LastMinute
                     break;
                 case JobStep.TakeSpare: Take(insert,JobStep.Install); break;
                 case JobStep.Install:
-                    Move(insert,mount);
+                    Move(insert,mount,offset:Vector3.up*ClampTravel);
                     Equip(Part.Driver);
                     Enter(JobStep.Press);
                     Lock = insert;
@@ -183,6 +185,8 @@ namespace LastMinute
                     hand.Roll -= 74;
                     if (Hits >= Profile.presses)
                     {
+                        effects.Glint(clamp,.79f,.25f);
+                        effects.Snap(insert,new Vector3(.067f,.047f,0),Vector3.right,.15f);
                         hand.ReturnAll();
                         Enter(JobStep.ReturnPlate);
                         audioBank.Play(VisitSound.Clasp);
@@ -222,8 +226,10 @@ namespace LastMinute
                 }
             }
             float looseFraction = 1f-Hits/(float)Profile.presses;
-            if (insert.parent == mount) insert.localPosition = Vector3.up*(looseFraction*.109f);
-            clamp.localRotation = Quaternion.Euler(0,0,looseFraction*(2.5f+1.6f*Mathf.Cos(age*6)));
+            if (insert.parent == mount) insert.localPosition = Vector3.up*(looseFraction*ClampTravel);
+            float flex = Hits > 0 && StepId == JobStep.Press ?
+                .94f*Mathf.Exp(-timer*16)*Mathf.Sin(timer*47) : 0;
+            clamp.localRotation = Quaternion.Euler(0,0,looseFraction*(2.5f+1.6f*Mathf.Cos(age*6))-flex);
             Display(order.ServiceTime,Hits == Profile.presses);
             if (StepId == JobStep.Prove && age >= 2.45f) Enter(JobStep.Ready);
         }
@@ -330,6 +336,7 @@ namespace LastMinute
 
             bolt.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
             bolt.localScale = Vector3.one;
+            effects.Fastener(bolt,!removingBolt);
             int index = activeBolt;
             activeBolt = -1;
             Lock = null;

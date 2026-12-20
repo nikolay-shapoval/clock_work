@@ -14,14 +14,17 @@ namespace LastMinute
         public float height = .68f;
         public bool IsHeld { get; private set; }
         public bool Returning { get; private set; }
+        public float Approach => Returning ? Mathf.SmoothStep(0,1,returnTime) : 1f;
         public bool Dropping { get; private set; }
         public event System.Action<DraggableObject> Settled;
+        System.Action<DraggableObject> onSeat;
         float returnTime, dropTime, returnRate, lift;
         Vector3 start;
         Quaternion startRotation;
 
         public void Grab()
         {
+            onSeat = null;
             SetPhysics(false);
             IsHeld = true;
             Returning = false;
@@ -47,13 +50,15 @@ namespace LastMinute
                 Quaternion.Slerp(transform.rotation, attitude, k));
         }
 
-        public void ReturnTo(Transform seat, bool drop = false, float seconds = 1f/4.8f, float arc = .08f)
+        public void ReturnTo(Transform seat, bool drop = false, float seconds = 1f/4.8f, float arc = .08f,
+            System.Action<DraggableObject> contact = null)
         {
             // The workpiece can still be tilted after any deposit. Follow the
             // destination's frame so parts in the tray stay on the bench, and
             // a replacement on a shaft always moves with the watch.
             if (home != seat) transform.SetParent(seat, true);
             home = seat;
+            onSeat = contact;
             IsHeld = false;
             Returning = true;
             returnTime = 0;
@@ -78,13 +83,22 @@ namespace LastMinute
             }
 
             returnTime += dt * returnRate;
-            float t = Mathf.SmoothStep(0f, 1f, returnTime);
+            float t = Approach;
             Vector3 p = Vector3.Lerp(start, home.position, t);
-            p.y += Mathf.Sin(t * Mathf.PI) * lift;
+            if (onSeat != null)
+            {
+                // Align before landing. The last few millimetres have weight.
+                float down = Mathf.Clamp01(returnTime);
+                p.y = Mathf.Lerp(start.y,home.position.y,down*down) + 4*lift*down*(1-down);
+            }
+            else p.y += Mathf.Sin(t * Mathf.PI) * lift;
             transform.SetPositionAndRotation(p, Quaternion.Slerp(startRotation, home.rotation, t));
             if (returnTime >= 1f)
             {
                 Returning = false;
+                var contact = onSeat;
+                onSeat = null;
+                contact?.Invoke(this);
                 Settled?.Invoke(this);
             }
         }

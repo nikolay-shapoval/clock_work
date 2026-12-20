@@ -86,7 +86,7 @@ namespace LastMinute
         public void Step(Vector2 screen, Transform locked, SnapPoint preview, float dt,
             bool surfaceContact = false, float lean = 0)
         {
-            float grip = Payload != Part.None ? 1f : 0f;
+            float grip = Payload != Part.None || Tool == Part.Tweezers && locked ? 1f : 0f;
             pressure = Mathf.MoveTowards(pressure, grip, dt * 9);
             if (tongA && tongB)
             {
@@ -119,10 +119,10 @@ namespace LastMinute
             if (surfaceContact) tool.transform.position = tip;
         }
 
-        public void Deposit(Transform seat, bool drop = false)
+        public void Deposit(Transform seat, bool drop = false, System.Action<DraggableObject> contact = null)
         {
             if (Payload == Part.None) return;
-            scene[Payload].movable.ReturnTo(seat, drop);
+            scene[Payload].movable.ReturnTo(seat, drop, contact:contact);
             Payload = Part.None;
             scene.Preview(null);
         }

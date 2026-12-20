@@ -15,12 +15,25 @@ namespace LastMinute
         public GameObject barrelIndex;
         public GameObject adjusterIndex;
         public GameObject[] holes;
+        float engagement = .35f;
+
+        public void EngageWheel() => engagement = 0;
 
         public void Step(GameProgressManager game, float dt)
         {
             lid.Step(game.Stage, dt);
             double beats = game.Balance.Beats;
-            foreach (var wheel in wheels) wheel.Set(beats, game.Spring.Turns);
+            float turns = game.Spring.Turns;
+            // The new pinion takes up the play of the meshing teeth. The ratios
+            // below already give each neighbour its opposite direction of travel.
+            if (engagement < .35f)
+            {
+                engagement += dt;
+                turns += .043f*Mathf.Sin(engagement*39)*Mathf.Exp(-16*engagement);
+            }
+            if (game.Stage == RepairStage.Regulate && game.StageTime < .5f)
+                turns += .024f*Mathf.Sin(game.StageTime*32)*Mathf.Exp(-10*game.StageTime);
+            foreach (var wheel in wheels) wheel.Set(beats,turns);
             foreach (var s in screws) s.Step(game.Assembly.Screw(s.screw.id));
             float swing = game.Spring.Running ? Mathf.Sin((float)(beats * Mathf.PI)) : 0f;
             balance.localRotation = Quaternion.Euler(0, swing * 56, 0);

@@ -1,6 +1,6 @@
 # CLOCK WORK
 
-**[Play in your browser](https://nikolay-shapoval.github.io/clock_work/)** · [Русская инструкция](README.md) · [Verification log in Russian](Docs/TESTS.md)
+**[Play in your browser](https://nikolay-shapoval.github.io/clock_work/)** · [Watch a repair · 20 seconds](https://nikolay-shapoval.github.io/clock_work/repair.mp4) · [Русская инструкция](README.md) · [Verification log in Russian](Docs/TESTS.md)
 
 Created by Nikolay Shapoval for Mandragora. [LinkedIn](https://www.linkedin.com/in/nickolay-shapoval-60a272b2/) · [Telegram](https://t.me/nickolashapoval) · [duh-jent@throughdecay.com](mailto:duh-jent@throughdecay.com)
 
@@ -78,7 +78,7 @@ Tap an object and its destination. Hold on a screw, the winding socket or a moun
 <details>
 <summary>Repair tips</summary>
 
-- **Nina Pavlovna · 50 rubles.** Use the tweezers to remove the jammed spring bar. Take a new bar from Springs, fit it into the strap loop and move the strap up to the lugs. Click the gauge as the moving mark crosses the centre.
+- **Nina Pavlovna · 50 rubles.** Pick up the tweezers and remove the jammed spring bar. Collect a new bar from Springs. Pick up the tweezers again to lift the bar from the tray, fit it into the loop and move the strap up to the lugs. Click the gauge as the moving mark crosses the centre.
 - **Gia · 100 rubles.** Flip the digital watch. Unscrew each back screw and click the highlighted tray seat to set it down. Remove the plate, unscrew the stripped battery clamp screw and put it in the tray. Fit the short replacement from Screws and press it five times. Refit the plate, pick each screw up from the tray and click its matching hole. Turn the watch face up.
 - **Seda · 200 rubles.** Lift the bezel and cracked crystal. Turn the crown to find the jam, then remove the bent hand. Install a replacement from Hands and turn the crown past six. Fit a new crystal from Crystals. Return the bezel and press four times, alternating sides.
 - **Astafiy · 100 rubles.** Turn the alarm clock over. Replace the broken winder with the one from Keys. Use the winding key to wind the bell. Tap three times in time with the hammer, turn the clock over, then click the highlighted crown on the right to set the alarm to 6:40.
@@ -107,6 +107,8 @@ You can also run **Build WebGL.cmd** on Windows or `python3 Tools/build_webgl.py
 For hosting, serve the contents of `Builds/WebGL` over HTTP or HTTPS with `Content-Encoding: gzip` on the `.unityweb` files. Set the MIME types to `application/wasm` for `.wasm.unityweb`, `application/javascript` for `.js.unityweb` and `application/octet-stream` for `.data.unityweb`. The player includes a decompression fallback.
 
 **Tools → Clock Work → Tests** runs scene validation, scheduling checks, repair logic tests and a five-customer Play Mode walkthrough. The [gameplay scripts](Assets/_Project/Scripts), [procedural builders](Assets/_Project/Editor), [translations](Assets/_Project/Scripts/Localization/WorkshopLanguage.cs) and [font licences](Assets/_Project/Fonts) ship with the project. The workshop models were made for this game. The seven television programmes use supplied recordings.
+
+[RepairEffects.cs](Assets/_Project/Scripts/Watch/RepairEffects.cs) moves reflections across fitted metal and glass and draws short strokes at the contact point. The shader draws these procedurally in a clean checkout. For the hand-drawn variant, copy your Vefects 2×3 sheet `FB_2x3_RC_shrapnel_01.tga` to `Assets/_Project/Resources/Contact strokes.tga`. Import the red channel as linear data with Max Size 256, Non-Power of 2 set to None and mipmaps off. The source archive omits this optional sheet.
 
 [WorkshopEffects.cs](Assets/_Project/Scripts/Shift/WorkshopEffects.cs) emits cabinet dust, wood fibres and a brief flurry at the window. An optional 4×4 Wallcoeur flipbook adds a curl to the dust. Place `DriftSmokeLil.png` in `Assets/_Project/Resources` and set Max Size to 256. Git and the Unity source archive omit this texture. All three effects work without it.
 

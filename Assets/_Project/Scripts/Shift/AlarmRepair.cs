@@ -119,6 +119,8 @@ namespace LastMinute
                     lastHit = beatIndex;
                     Hits++;
                     timer = 0;
+                    effects.Snap(hammer,new Vector3(.082f,.135f,.515f),new Vector3(1,0,.44f),.205f);
+                    effects.Glint(hammer,.38f,.17f);
                     audioBank.Play(VisitSound.Chime,.76f);
                     if (Hits == Profile.presses)
                     {
@@ -156,6 +158,7 @@ namespace LastMinute
                 if (t >= 1)
                 {
                     ringing = false;
+                    effects.Glint(insert,.32f);
                     hand.ReturnAll();
                     Enter(JobStep.Rhythm);
                     RestartBeat();

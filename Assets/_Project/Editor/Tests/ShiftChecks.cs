@@ -34,7 +34,7 @@ namespace LastMinute.EditorBuild
             throw new InvalidOperationException("No seed found");
         }
 
-        static int Scenario => (Flag("-twoOrders") || Flag("-digitalManual")) ? 0 : (Flag("-shortShift") || Flag("-visitorVisual")) ? 1 :
+        static int Scenario => (Flag("-twoOrders") || Flag("-digitalManual")) ? 0 : (Flag("-shortShift") || Flag("-strap") || Flag("-visitorVisual")) ? 1 :
             Flag("-alarm") ? 3 : (Flag("-pocket") || Flag("-quickIteration") || Flag("-glass") || Flag("-guestProps")) ? 4 : Flag("-switch") ? 5 : Flag("-devices") ? 6 : Flag("-keyboard") ? 7 : Flag("-pad") ? 8 : 2;
 
         static IEnumerator RunChecks()
@@ -138,6 +138,7 @@ namespace LastMinute.EditorBuild
             {
                 replay.TakeNew(Client.Nina);
                 replay.Strap();
+                if (Flag("-strap")) yield break;
                 yield return null;
                 replay.TakeNew(Client.Seda);
                 replay.Faceted(false);

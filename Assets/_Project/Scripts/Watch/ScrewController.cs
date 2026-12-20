@@ -11,8 +11,7 @@ namespace LastMinute
 
         public void Step(Fastener model)
         {
-            bool moving = screw.movable.IsHeld || screw.movable.Returning;
-            float height = model.InTray || moving ? 0f : model.Lift * .133f;
+            float height = model.InTray || screw.movable.IsHeld ? 0f : model.Lift * .133f * screw.movable.Approach;
             head.localPosition = new Vector3(0, height, 0);
             head.localRotation = Quaternion.Euler(0, slotAngle - model.Degrees, 0);
         }

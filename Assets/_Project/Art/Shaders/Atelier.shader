@@ -2,6 +2,8 @@ Shader "The Last Minute/Atelier"
 {
     Properties
     {
+        [HideInInspector]_ContactOrigin("Contact origin",Vector) = (0,0,0,0)
+        [HideInInspector]_ContactSweep("Reflection",Vector) = (0,0,0,0)
         _BaseColor("Substrate", Color) = (1,1,1,1)
         _SurfaceMap("Wear, roughness and relief", 2D) = "gray" {}
         _Scale("Grain scale", Float) = 1
@@ -43,7 +45,9 @@ Shader "The Last Minute/Atelier"
                 float4 _EmissionColor;
                 float _Metallic, _Smoothness, _Highlight, _Relief;
                 float _Scale, _Wear;
+                float4 _ContactOrigin, _ContactSweep;
             CBUFFER_END
+            #include "ContactLight.hlsl"
             float _TLMDeskLampDim;
             static const float3 DeskLampPosition = float3(3.046,1.60,2.076);
 
@@ -144,6 +148,7 @@ Shader "The Last Minute/Atelier"
                 colour *= lerp(.42,1.,occ);
                 float3 lights = float3(.022,.019,.011)*lightCut*saturate(.39+p.y*.3);
                 colour += lights + _EmissionColor.rgb;
+                colour += half3(1,.79,.51)*ContactLight(i.world)*(.55+.45*polish);
                 colour += _Highlight * (half3(.12,.07,.013) + half3(.7,.41,.07)*grazing);
                 // Gentle fall-off towards the corners of the bench.
                 float2 d = uv*2-1;

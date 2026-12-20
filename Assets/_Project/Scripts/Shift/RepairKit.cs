@@ -28,20 +28,23 @@ namespace LastMinute
         protected WorkOrder order;
         protected ToolController hand;
         protected AudioManager audioBank;
+        internal RepairEffects effects;
         protected InteractionManager scene;
         protected WorkbenchCameraController rig;
         protected float age, timer;
         protected CustomerProfile Profile => order.Profile;
         protected Transform held;
         Transform moving, previousSeat;
-        Vector3 from, startScale;
+        Vector3 from, startScale, seatOffset;
         Quaternion fromRotation, endRotation;
         float fraction, duration, spin, moveArc;
         bool turning;
         VisitSound contact;
+        JobStep movement;
         public virtual void Initialize(GameManager game)
         {
             hand = game.repair.hand;
+            effects = game.repair.Effects;
             scene = game.repair.scene;
             rig = game.repair.cameraRig;
             audioBank = game.opening.sound;
@@ -75,6 +78,7 @@ namespace LastMinute
         protected virtual bool Guide(Part id) => Accepts(id);
         protected virtual float GuideLight(Part id) => .24f+.12f*Mathf.Sin(age*4.3f);
         protected virtual float CarryHeight => .62f;
+        protected virtual float SpareRadius => .31f;
         protected void Enter(JobStep next)
         {
             StepId = next;
@@ -117,7 +121,8 @@ namespace LastMinute
             Move(held,previousSeat,.22f);
         }
 
-        protected void Move(Transform item, Transform end, float seconds = .36f, float turns = 0, float arc = .44f)
+        protected void Move(Transform item, Transform end, float seconds = .36f, float turns = 0, float arc = .44f,
+            Vector3 offset = default)
         {
             held = null;
             moving = item;
@@ -129,6 +134,8 @@ namespace LastMinute
             fraction = 0;
             duration = seconds;
             moveArc = arc;
+            seatOffset = offset;
+            movement = StepId;
             contact = StepId switch
             {
                 JobStep.FitGlass or JobStep.LiftCrystal => VisitSound.GlassSeat,
@@ -184,15 +191,23 @@ namespace LastMinute
                 }
                 else
                 {
-                    var p = Vector3.Lerp(from,moving.parent.position,t);
+                    // Guide into the recess first. Keep a little downward speed
+                    // at impact instead of easing to a halt above the seat.
+                    bool seating = movement is JobStep.Install or JobStep.ReturnPlate or JobStep.FitGlass;
+                    var end = moving.parent.TransformPoint(seatOffset);
+                    var p = Vector3.Lerp(from,end,t);
+                    if (seating) p.y = Mathf.Lerp(from.y,end.y,fraction*fraction);
                     p.y += moveArc*Mathf.Sin(t*Mathf.PI);
                     moving.SetPositionAndRotation(p,Quaternion.Slerp(fromRotation,moving.parent.rotation,t)*
                         Quaternion.Euler(0,spin*t,0));
                     moving.localScale = Vector3.Lerp(startScale,Vector3.one,t);
                     if (t >= 1)
                     {
-                        moving.SetLocalPositionAndRotation(Vector3.zero,Quaternion.identity);
+                        moving.SetLocalPositionAndRotation(seatOffset,Quaternion.identity);
                         audioBank.At(contact,moving.position,.81f);
+                        if (movement == JobStep.Install) effects.Glint(moving,SpareRadius);
+                        if (movement == JobStep.FitGlass) effects.Glint(moving,.59f,.38f);
+                        if (movement == JobStep.ReturnPlate) effects.Glint(moving,.71f,.29f,0,.7f);
                         moving = null;
                     }
                 }

@@ -81,7 +81,12 @@ namespace LastMinute
             else if (focus == Part.Latch || focus == Part.Cover)
             {
                 bool close = Stage == RepairStage.Close;
-                if (game.Examine(focus)) Play(close ? Cue.Close : Cue.Open);
+                if (game.Examine(focus))
+                {
+                    // CoverClose includes the entire hinge movement before the snap.
+                    Play(close ? Cue.Close : Cue.Open);
+                    if (!close) Effects.Glint(watch.lid.latch,.14f,.18f);
+                }
             }
             else if (WorkshopText.Tool(focus))
             {

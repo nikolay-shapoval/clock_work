@@ -22,7 +22,9 @@ namespace LastMinute
             _ => false
         };
 
-        protected override bool Guide(Part id) => StepId == JobStep.Centre ? id == Part.Test && Centred : Accepts(id);
+        bool NeedsTweezers => RequiredTool == Part.Tweezers && hand.Tool != Part.Tweezers;
+        protected override bool Guide(Part id) => !NeedsTweezers &&
+            (StepId == JobStep.Centre ? id == Part.Test && Centred : Accepts(id));
         protected override float GuideLight(Part id) =>
             id == Part.Fault || id == Part.Seat || id == Part.Insert
                 ? .91f+.19f*Mathf.Sin(age*4.3f) : base.GuideLight(id);
@@ -32,21 +34,21 @@ namespace LastMinute
 
         protected override void Click(Part id)
         {
+            // Keep the hit on the pin so it can't fall through to a camera gesture.
+            // The player must pick up the tweezers before touching either pin.
+            if (NeedsTweezers) return;
             switch (StepId)
             {
                 case JobStep.RemoveFault:
-                    Equip(Part.Tweezers);
                     Move(oldPin,scrap);
                     order.Diagnose();
                     Enter(JobStep.Fetch);
                     Lock = oldPin;
                     break;
                 case JobStep.TakeSpare:
-                    Equip(Part.Tweezers);
                     Take(insert,JobStep.Install);
                     break;
                 case JobStep.Install:
-                    Equip(Part.Tweezers);
                     Move(insert,eyelet);
                     Enter(JobStep.FitStrap);
                     Lock = insert;
@@ -67,8 +69,6 @@ namespace LastMinute
                     }
                     Hits++;
                     ruler.gameObject.SetActive(false);
-                    insert.localScale = new Vector3(1.16f,1,1);
-                    audioBank.Play(VisitSound.Strap,.67f);
                     Finish();
                     break;
             }
@@ -93,6 +93,13 @@ namespace LastMinute
             if (StepId == JobStep.Prove)
             {
                 tongue.localPosition = Vector3.back*(.09f*Mathf.Max(0,1-age*10));
+                if (age >= .1f && age-dt < .1f)
+                {
+                    insert.localScale = new Vector3(1.16f,1,1);
+                    audioBank.At(VisitSound.Strap,insert.position,.77f);
+                    for (int side=-1;side<=1;side+=2)
+                        effects.Snap(strapAnchor,new Vector3(.321f*side,.091f,-.018f),Vector3.right*side,.185f);
+                }
                 tongue.localScale = new Vector3(1,1,1+.046f*Mathf.Max(0,Mathf.Sin((age-.4f)*5.8f)));
                 if (age > 1.65f)
                 {

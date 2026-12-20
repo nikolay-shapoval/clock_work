@@ -2,6 +2,8 @@ Shader "The Last Minute/Optical Glass"
 {
     Properties
     {
+        [HideInInspector]_ContactOrigin("Contact origin",Vector) = (0,0,0,0)
+        [HideInInspector]_ContactSweep("Reflection",Vector) = (0,0,0,0)
         _Power("Magnification", Range(1,2)) = 1
         _Tint("Glass",Color) = (.62,.75,.77,1)
     }
@@ -22,13 +24,16 @@ Shader "The Last Minute/Optical Glass"
             CBUFFER_START(UnityPerMaterial)
                 float _Power;
                 half4 _Tint;
+                float4 _ContactOrigin, _ContactSweep;
             CBUFFER_END
-            struct V { float4 pos : SV_POSITION; float2 disk : TEXCOORD0; float2 middle : TEXCOORD1; float drift : TEXCOORD2; };
+            #include "ContactLight.hlsl"
+            struct V { float4 pos : SV_POSITION; float2 disk : TEXCOORD0; float2 middle : TEXCOORD1; float drift : TEXCOORD2; float3 world : TEXCOORD3; };
             V Vert(float3 v: POSITION)
             {
                 V o;
                 o.pos = TransformObjectToHClip(v);
                 o.disk = v.xz;
+                o.world = TransformObjectToWorld(v);
                 float3 middle = TransformObjectToWorld(float3(0,0,0));
                 float4 centre = ComputeScreenPos(TransformWorldToHClip(middle));
                 o.middle = centre.xy/centre.w;
@@ -51,7 +56,11 @@ Shader "The Last Minute/Optical Glass"
                 shine += .18*(1-smoothstep(.012,.07,abs(streak+.68)));
                 shine += .08*smoothstep(.64,1,r);
                 float edge = 1.-.15*smoothstep(.76,.999,r);
-                if (_Power < 1.01) return half4(_Tint.rgb*1.6,shine*.67+.013);
+                if (_Power < 1.01)
+                {
+                    half reflection = ContactLight(input.world);
+                    return half4(_Tint.rgb*1.6 + reflection*half3(.94,.99,1), saturate(shine*.67+.013+reflection*.39));
+                }
                 return half4(surface*edge*half3(.97,.997,1.07)+_Tint.rgb*shine,1);
             }
             ENDHLSL

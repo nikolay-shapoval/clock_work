@@ -79,6 +79,17 @@ namespace LastMinute.EditorBuild
                 Rest(.63f);
                 Expect(RepairStage.Replace);
                 Supply(Drawer.Axles);
+                int mistakes = Game.Statistics.Mistakes;
+                int seats = 0;
+                void OnContact(Cue cue, float pitch)
+                {
+                    if (cue != Cue.Seat && cue != Cue.Bridge) return;
+                    var part = Scene[cue == Cue.Seat ? Part.SpareGear : Part.Bridge].movable;
+                    Check(!part.Returning && Vector3.Distance(part.transform.position,part.home.position)<.001f,
+                        "A contact cue preceded the part");
+                    seats++;
+                }
+                Sequence.Sound += OnContact;
                 Click(Part.SpareGear);
                 Hold(Seat(Part.Spindle),.96f);
                 Expect(RepairStage.RefitBridge);
@@ -88,6 +99,8 @@ namespace LastMinute.EditorBuild
                 Hold(Seat(Part.Bridge),1.03f);
                 Expect(RepairStage.Fasten);
                 Rest();
+                Sequence.Sound -= OnContact;
+                Check(seats == 2 && Game.Statistics.Mistakes == mistakes,"False reject or missing seat during alignment");
                 Click(Part.Driver);
                 foreach (Part id in new[]{Part.LeftScrew,Part.RightScrew})
                 {
@@ -200,12 +213,17 @@ namespace LastMinute.EditorBuild
                 Check(Current.Client==Client.Nina && !Intro.television.Power && !Sequence.Lamp.Power,
                     "Switching reset a device");
                 Tap(Part.Workpiece,1.01f);
+                Tap(Part.Tweezers,.21f);
                 Tap(Part.Fault);
                 Supply(Drawer.Springs);
+                Tap(Part.Tweezers,.21f);
                 Tap(Part.Insert,.27f);
                 Click(edge);
                 Rest(.39f);
                 Check(!Current.Kit.Holding && Current.Kit.StepId==JobStep.TakeSpare,"Dropped spare");
+                Check(Hand.Tool == Part.Tweezers,"Cancelling a pin placement dropped the tool");
+                Click(edge);
+                Check(!Hand.Busy && Rig.Mode == ViewMode.Work,"Returning the tweezers moved the camera");
                 Click(edge);
                 Rest(1.17f);
                 Tap(Part.Box1,2.4f);

@@ -11,6 +11,7 @@ namespace LastMinute
         public override Part RequiredTool => StepId == JobStep.RemoveFault ? Part.Tweezers : Part.None;
         public override bool Locked => base.Locked || checking;
         protected override JobStep First => JobStep.LiftPlate;
+        protected override float SpareRadius => .46f;
 
         public override bool Accepts(Part id) => StepId switch
         {
@@ -90,6 +91,7 @@ namespace LastMinute
                     timer = 0;
                     LastSide = side;
                     Hits++;
+                    effects.Snap(side < 0 ? left : right,new Vector3(.065f*side,.014f,0),Vector3.right*side,.143f);
                     audioBank.At(VisitSound.GlassSeat,rim.position+Vector3.right*(.62f*side),.75f,1+.065f*side);
                     if (Hits >= Profile.presses) Finish();
                     break;

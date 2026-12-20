@@ -37,11 +37,22 @@ namespace LastMinute.EditorBuild
             {
                 var job = Current;
                 var kit = (StrapRepair)job.Kit;
+                Tap(Part.Fault,.14f);
+                Check(!Hand.Busy && !kit.Moving && kit.StepId == JobStep.RemoveFault &&
+                    Scene[Part.Tweezers].feedback.Prompt > 0,"Touching a spring bar equipped the tweezers");
                 Tap(Part.Tweezers,.21f);
                 Check(Hand.Tool == Part.Tweezers,"Spring bar tool");
                 Tap(Part.Fault);
                 Supply(Drawer.Springs);
+                Tap(Part.Insert,.14f);
+                Check(!Hand.Busy && !kit.Holding && kit.StepId == JobStep.TakeSpare &&
+                    Scene[Part.Tweezers].feedback.Prompt > 0,"A spare pin moved without tweezers");
+                Tap(Part.Driver,.21f);
+                Tap(Part.Insert,.14f);
+                Check(Hand.Tool == Part.Driver && !kit.Holding,"Touching the pin swapped tools");
+                Tap(Part.Tweezers,.21f);
                 Tap(Part.Insert,.13f);
+                Check(Hand.Tool == Part.Tweezers && kit.Holding,"Failed to grip spare pin");
                 Tap(Part.Seat);
                 Tap(Part.Strap,.43f);
                 Check(!kit.Centred,"Bad test timing");

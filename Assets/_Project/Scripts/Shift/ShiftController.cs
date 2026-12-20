@@ -183,6 +183,7 @@ namespace LastMinute
             if (!wasCatching && !frozen)
             {
                 effects.Step(dt);
+                repair.Effects.Step(dt);
                 bool servicing = opening.Serving;
                 // Leave room for the escapement without touching either volume dial.
                 bool listening = !servicing && Storage.Pocket && manager.Game.ShowingRate &&

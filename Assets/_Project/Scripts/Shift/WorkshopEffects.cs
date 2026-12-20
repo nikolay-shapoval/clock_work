@@ -39,7 +39,14 @@ namespace LastMinute
             var sheet = Resources.Load<Texture2D>("DriftSmokeLil");
             if (sheet)
             {
-                drift = Emitter(parent,material,"Dust off the vents",1,0);
+                drift = Emitter(receiver.transform,material,"Dust off the vents",1,0);
+                // This flipbook already animates the lift. The foot of its first
+                // frame sits on the rim while the cabinet rocks underneath it.
+                var main = drift.main;
+                main.simulationSpace = ParticleSystemSimulationSpace.Local;
+                var plume = drift.GetComponent<ParticleSystemRenderer>();
+                plume.alignment = ParticleSystemRenderSpace.Local;
+                plume.pivot = new Vector3(0,.46f,0);
                 var frames = drift.textureSheetAnimation;
                 frames.enabled = true;
                 frames.numTilesX = frames.numTilesY = 4;
@@ -47,7 +54,7 @@ namespace LastMinute
                 var block = new MaterialPropertyBlock();
                 block.SetTexture("_Sheet",sheet);
                 block.SetFloat("_Drawn",1);
-                drift.GetComponent<ParticleSystemRenderer>().SetPropertyBlock(block);
+                plume.SetPropertyBlock(block);
             }
             receiver.Struck += ShakeDust;
             desk.CutMade += Scrape;
@@ -100,23 +107,23 @@ namespace LastMinute
             },1);
         }
 
-        void ShakeDust()
+        void ShakeDust(float hitX)
         {
             // Repeated strikes shake an already clean rim.
             if (settled < .36f) return;
             var cabinet = receiver.transform;
-            float x = Range(-1.25f,1.35f);
+            float x = Mathf.Clamp(hitX,-1.79f,1.79f);
             if (drift && settled > .76f)
-                Emit(drift,cabinet.TransformPoint(x,2.125f,-1.1f),new Vector3(-.25f,.22f,-.21f),
-                    new Color(.93f,.83f,.7f,.17f*settled),.67f,1.54f,1.03f);
-            int count = Mathf.RoundToInt(9*settled);
+                Emit(drift,new Vector3(x,1.675f,-1.012f),Vector3.zero,
+                    new Color(.93f,.83f,.7f,.23f*settled),.54f,1.55f,1.14f);
+            int count = Mathf.RoundToInt(8*settled);
             settled = 0;
             for (int i=0;i<count;i++)
             {
-                float size = Range(.032f,.081f);
-                Emit(dust,cabinet.TransformPoint(x+Range(-.74f,.74f),1.69f,Range(-1.21f,-.89f)),
-                    new Vector3(Range(-.88f,.58f),Range(.36f,1.24f),Range(-.91f,-.25f)),
-                    new Color(1,.89f,.7f,Range(.31f,.62f)),Range(.48f,.94f),size,size);
+                float size = Range(.025f,.061f);
+                Emit(dust,cabinet.TransformPoint(x+Range(-.39f,.39f),1.698f,-1.005f),
+                    new Vector3(Range(-.72f,.45f),Range(.29f,.92f),Range(-.87f,-.26f)),
+                    new Color(1,.89f,.7f,Range(.29f,.54f)),Range(.39f,.76f),size,size);
             }
         }
 

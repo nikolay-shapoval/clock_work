@@ -128,10 +128,19 @@ namespace LastMinute
         public void Install()
         {
             order.ReplaceCrystal();
-            sound.Play(VisitSound.GlassSeat,.95f);
-            repair.hand.Deposit(seat.Anchor);
+            repair.hand.Deposit(seat.Anchor,contact:OnSeat);
             repair.hand.ReturnAll();
         }
+
+        void OnSeat(DraggableObject item)
+        {
+            sound.At(VisitSound.GlassSeat,item.transform.position,.95f);
+            repair.cameraRig.Nudge(.04f);
+            Reflect();
+        }
+
+        public void Reflect() =>
+            repair.Effects.Glint(original.gameObject.activeInHierarchy ? original : Spare.transform,.86f,.36f);
 
         public void Step(float dt,bool working)
         {

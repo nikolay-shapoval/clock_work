@@ -45,7 +45,9 @@ namespace LastMinute
                 if (focus == Part.TVCabinet)
                 {
                     shake = ImpactDuration;
-                    receiver.Strike();
+                    var ray = camera.ScreenPointToRay(input.Position);
+                    var front = new Plane(-transform.forward,transform.TransformPoint(0,0,-1.1f));
+                    receiver.Strike(front.Raycast(ray,out float d) ? transform.InverseTransformPoint(ray.GetPoint(d)).x : 0);
                     return true;
                 }
                 if (focus == Part.TVTuner || focus == Part.TVVolume)
