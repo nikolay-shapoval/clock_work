@@ -71,9 +71,21 @@ namespace LastMinute.EditorBuild
             {
                 var order = Current;
                 var kit = (FacetedRepair)order.Kit;
+                void TurnCrown(JobStep step, float duration)
+                {
+                    Step(Vector2.zero);
+                    var crown = Scene[Part.Crown];
+                    Check(kit.StepId == step && kit.Accepts(Part.Crown) && Shift.Focus != Part.Crown &&
+                        crown.feedback.Prompt > .85f && !kit.stem.Find("Target glow") && !kit.body.Find("Target glow"),
+                        "Zarya crown should glow without hovering or a surrounding ring during " + step);
+                    Shot("Zarya-" + step);
+                    Tap(Part.Crown,.12f);
+                    Check(!kit.Accepts(Part.Crown) && crown.feedback.Prompt == 0,"Crown cue stayed on during " + step);
+                    Rest(duration-.12f);
+                }
                 Tap(Part.Plate,lifted:kit.rim);
                 Tap(Part.Fault,lifted:kit.shattered);
-                Tap(Part.Crown,1.23f);
+                TurnCrown(JobStep.CheckJam,1.23f);
                 Check(order.SecondFault,"Failed to see bent hand");
                 Shot("Jammed");
                 Tap(Part.Test,1.7f);
@@ -107,7 +119,7 @@ namespace LastMinute.EditorBuild
                 }
                 Tap(Part.Insert,.14f);
                 Tap(Part.Seat);
-                Tap(Part.Crown,1.57f);
+                TurnCrown(JobStep.TestHand,1.57f);
                 Supply(Drawer.Glass);
                 Tap(Part.Crystal,.14f);
                 Tap(Part.Seat);

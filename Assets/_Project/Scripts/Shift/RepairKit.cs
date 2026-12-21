@@ -77,7 +77,9 @@ namespace LastMinute
         protected virtual JobStep First => JobStep.TurnOver;
         protected virtual bool GuideWorkpiece => false;
         protected virtual bool Guide(Part id) => Accepts(id);
-        protected virtual float GuideLight(Part id) => .24f+.12f*Mathf.Sin(age*4.3f);
+        protected virtual float GuideLight(Part id) => id == Part.Crown
+            ? 1.16f+.28f*Mathf.Sin(age*4.2f)
+            : .24f+.12f*Mathf.Sin(age*4.3f);
         protected virtual float CarryHeight => .62f;
         protected virtual float SpareRadius => .31f;
 

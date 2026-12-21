@@ -67,7 +67,6 @@ namespace LastMinute
             if (StepId == JobStep.Rhythm && id == Part.Test)
                 return Beat ? .94f : .19f;
             if (StepId == JobStep.WindAlarm && id == Part.Insert) return .52f;
-            if (StepId == JobStep.SetAlarm && id == Part.Crown) return 1.16f+.28f*Mathf.Sin(age*4.2f);
             return base.GuideLight(id);
         }
 
