@@ -114,7 +114,9 @@ namespace LastMinute
             grabbed = dragging = false;
             if (point.destination == Part.Tray)
             {
-                if (part == Part.Bridge || Stage == RepairStage.LiftBridge) hand.ReturnAll();
+                // Place has already advanced the stage. Return the screwdriver after
+                // the last screw, but keep the empty tweezers for the wheel.
+                if (Stage == RepairStage.LiftBridge) hand.ReturnAll();
             }
             else if (WorkshopText.Screw(part))
             {

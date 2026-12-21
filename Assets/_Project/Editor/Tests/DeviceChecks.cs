@@ -157,7 +157,7 @@ namespace LastMinute.EditorBuild
                 DeviceAction(Part.Tweezers);
                 DeviceAction(Part.Bridge);
                 DeviceAction(Part.Tray);
-                DeviceAction(Part.Tweezers);
+                Check(Hand.Tool == Part.Tweezers && Hand.Payload == Part.None,"Lost tweezers after placing bridge");
                 DeviceAction(Part.DamagedGear);
                 DeviceAction(Part.Tray,0,1.32f);
                 Expect(RepairStage.Replace);

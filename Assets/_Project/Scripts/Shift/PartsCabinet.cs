@@ -162,10 +162,12 @@ namespace LastMinute
             Lit = need;
             reject = Mathf.Max(0,reject-dt);
             float light = .44f + .18f*Mathf.Sin(3.55f*age);
-            // Do not pull a neighbouring tray through the one still retracting.
+            // Only a deliberate click opens a drawer and enables its stock.
+            // The suggested drawer can slide out a little once its neighbour is clear.
+            Drawer target = Open != Drawer.None ? Open : need;
             bool clear = true;
             for (int i=0;i<slots.Length;i++)
-                if (i != (int)Open && slots[i].openness > .05f) clear = false;
+                if (i != (int)target && slots[i].openness > .05f) clear = false;
             for (int i=0;i<slots.Length;i++)
             {
                 Slot slot = slots[i];
@@ -177,15 +179,19 @@ namespace LastMinute
                     if (slot.part.parent == slot.bed) slot.part.gameObject.SetActive(!slot.spent && !pocket);
                     if (pocketGlass.parent == slot.bed) pocketGlass.gameObject.SetActive(!pocketGlassSpent && pocket);
                 }
-                slot.openness = Mathf.MoveTowards(slot.openness,chosen && clear ? 1 : 0,dt*2.85f);
+                bool suggest = lit && Open == Drawer.None && Looking && clear;
+                // SmoothStep(.27) is 18% of the full travel.
+                float goal = chosen && clear ? 1 : suggest ? .27f : 0;
+                slot.openness = Mathf.MoveTowards(slot.openness,goal,dt*(suggest && slot.openness < goal ? .62f : 2.85f));
                 float t = Mathf.SmoothStep(0,1,slot.openness);
                 slot.face.transform.localPosition = slot.closed + new Vector3(0,i>=3 ? .38f*t*t : 0,-1.03f*t);
-                slot.face.feedback.Prompt = lit ? light*(1-t) : 0;
-                slot.knob.Prompt = lit ? light*1.35f*(1-t) : 0;
+                float reveal = chosen ? Mathf.SmoothStep(0,1,(t-.18f)/.82f) : 0;
+                slot.face.feedback.Prompt = lit ? light*(1-reveal) : 0;
+                slot.knob.Prompt = lit ? light*1.35f*(1-reveal) : 0;
                 slot.knob.Step(false,dt);
                 // Light the felt beneath even the smallest screw. It remains a
                 // clickable recess when empty, so unused stock can be put back.
-                slot.socket.feedback.Prompt = lit ? light*t*.78f : 0;
+                slot.socket.feedback.Prompt = lit ? light*reveal : 0;
                 slot.bed.localPosition = slot.rest + Vector3.up*(chosen ? .14f*Mathf.Sin(reject*9.52f) : 0);
             }
             if (!Busy) return;

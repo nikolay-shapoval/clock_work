@@ -153,6 +153,7 @@ namespace LastMinute.EditorBuild
                 Tap(Part.Key,.24f);
                 Check(Hand.Tool == Part.Key,"Alarm winding tool");
                 Tap(Part.Insert,1.07f);
+                Check(Math.Abs(kit.Tolerance-.24f)<.001f,"Unexpected first beat tolerance");
                 Check(Scene[Part.Crown].feedback.Prompt == 0,"Side wheel highlighted during the striker test");
                 Check(!kit.marker || !kit.marker.gameObject.activeSelf,"Wrong alarm target is still shown");
                 Check(Scene[Part.Test].focus.IsChildOf(kit.hammer),"Test target is not the striker");
@@ -177,8 +178,13 @@ namespace LastMinute.EditorBuild
                 Rest(.36f);
                 Check(Quaternion.Angle(strikerPose,kit.hammer.localRotation)>2 &&
                     Scene[Part.Workpiece].feedback.Prompt > .1f,"Repaired alarm became motionless without a next action");
+                var wheelHome = kit.setting.localPosition;
+                var wheelRotation = kit.setting.localRotation;
                 Tap(Part.Workpiece,1.03f);
                 Step(Vector2.zero);
+                Check(kit.setting.localPosition.x > wheelHome.x+.008f &&
+                    Quaternion.Angle(kit.setting.localRotation,wheelRotation) > 2,
+                    "Side wheel did not move while awaiting the final setting");
                 Rest(.18f);
                 Check(kit.StepId == JobStep.SetAlarm && !kit.body.Find("Target glow") && !kit.setting.Find("Target glow") &&
                     Scene[Part.Crown].feedback.Prompt > .85f && Scene[Part.Workpiece].feedback.Prompt == 0 &&
@@ -186,6 +192,8 @@ namespace LastMinute.EditorBuild
                     "Only the side wheel should glow, without a surrounding ring");
                 Shot("Alarm-Crown");
                 Tap(Part.Crown,1.21f);
+                Check(Vector3.Distance(kit.setting.localPosition,wheelHome)<.0001f &&
+                    Quaternion.Angle(kit.setting.localRotation,wheelRotation)<.1f,"Wheel did not return to its stem");
                 Check(Scene[Part.Crown].feedback.Prompt == 0,"Setting cue survived the turn");
                 Shot("SixForty");
                 Check(Math.Abs(Mathf.DeltaAngle(kit.alarm.localEulerAngles.y,200))<.1f,"Alarm time");

@@ -77,7 +77,16 @@ namespace LastMinute
             glass.localPosition = new Vector3(.075f*rattle,.055f*swing,-.026f*rattle);
             glass.localRotation = Quaternion.Euler(0,0,1.06f*rattle);
             hinge.localRotation = Quaternion.Euler(0,108f*Angle + swing*1.83f,0);
-            latch.localRotation = Quaternion.Euler(0,0,rattle*5.7f);
+            // A short tug after the last tap, only on reminders. Fade it out
+            // if the player takes the handle mid-motion.
+            float tug = 0;
+            if (Knocks > 1 && elapsed > 1.12f && elapsed < 2.12f && !closing)
+            {
+                float t = elapsed - 1.12f;
+                float envelope = Mathf.Sin(t*Mathf.PI);
+                tug = 6f*envelope*envelope*Mathf.Sin(t*2*Mathf.PI)*(1-Mathf.SmoothStep(0,1,travel/.13f));
+            }
+            latch.localRotation = Quaternion.Euler(0,0,rattle*5.7f + tug);
         }
 
         float Impulses(float hz)

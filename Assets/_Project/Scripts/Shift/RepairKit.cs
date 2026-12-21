@@ -77,9 +77,16 @@ namespace LastMinute
         protected virtual JobStep First => JobStep.TurnOver;
         protected virtual bool GuideWorkpiece => false;
         protected virtual bool Guide(Part id) => Accepts(id);
-        protected virtual float GuideLight(Part id) => id == Part.Crown
-            ? 1.16f+.28f*Mathf.Sin(age*4.2f)
-            : .24f+.12f*Mathf.Sin(age*4.3f);
+        protected virtual float GuideLight(Part id)
+        {
+            if (id == Part.Crown) return 1.16f+.28f*Mathf.Sin(age*4.2f);
+            float light = .24f+.12f*Mathf.Sin(age*4.3f);
+            // Timing games signal the valid moment themselves. Only brighten
+            // a small, stationary next part when the player is still looking.
+            if (id == Part.Workpiece || Locked || Holding ||
+                StepId is JobStep.Centre or JobStep.Press or JobStep.Seal) return light;
+            return light + Mathf.SmoothStep(0,.27f,(age-3f)/.7f);
+        }
         protected virtual float CarryHeight => .62f;
         protected virtual float SpareRadius => .31f;
 

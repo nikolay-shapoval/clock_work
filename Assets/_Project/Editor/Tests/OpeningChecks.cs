@@ -236,8 +236,15 @@ namespace LastMinute.EditorBuild
                         "The glass or handle did not react to a knock");
                     Rest(11);
                     Check(intro.hatch.Knocks==knocks && intro.hatch.handle.Prompt > .35f,"Premature retry");
-                    Rest(7.1f);
+                    for (int i=0;i<7.1f/Dt && intro.hatch.Knocks==knocks;i++) Step(last);
                     Check(intro.hatch.Knocks==knocks+1 && intro.hatch.Angle<.01f,"Retry knock");
+                    Rest(1.46f);
+                    Check(Quaternion.Angle(intro.hatch.latch.localRotation,Quaternion.identity)>2 &&
+                        intro.hatch.Angle == 0,"No handle tug after a reminder");
+                    Frame("ReminderGrip");
+                    Rest(.82f);
+                    Check(Quaternion.Angle(intro.hatch.latch.localRotation,Quaternion.identity)<.01f,
+                        "Handle did not settle");
                     Rest(18.21f);
                     Check(intro.hatch.Knocks==knocks+2 || intro.hatch.Knocks==knocks+3,"Missing repeat");
                 }

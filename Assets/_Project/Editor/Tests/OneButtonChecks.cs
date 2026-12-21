@@ -72,9 +72,15 @@ namespace LastMinute.EditorBuild
                 Rest(.95f);
                 Click(Part.Bridge);
                 Click(At(Part.Tray));
-                Rest();
-                Click(Part.Tweezers);
+                Rest(2.5f);
+                Check(Hand.Tool == Part.Tweezers && Hand.Payload == Part.None &&
+                    Scene[Part.DamagedGear].feedback.Prompt == 0,"Tweezers returned, grabbed the wheel or guided too early");
+                Rest(1.3f);
+                Check(Scene[Part.DamagedGear].feedback.Prompt > .3f,"Stalled extraction did not reveal the wheel");
+                Shot("IdleWheel");
                 Click(Part.DamagedGear);
+                Check(Hand.Payload == Part.DamagedGear && Scene[Part.DamagedGear].feedback.Prompt == 0,
+                    "Wheel was not lifted manually or stayed lit during carry");
                 CheckLift(Scene[Part.DamagedGear].transform);
                 Click(At(Part.Tray));
                 Rest(.63f);
@@ -95,7 +101,14 @@ namespace LastMinute.EditorBuild
                 Hold(Seat(Part.Spindle),.96f);
                 Expect(RepairStage.RefitBridge);
                 Rest();
+                Click(Part.Driver);
+                Rest(.35f);
+                Check(Scene[Part.Tweezers].feedback.Prompt > .85f && Scene[Part.Bridge].feedback.Prompt == 0,
+                    "Wrong tool should emphasize the tweezers first");
                 Click(Part.Tweezers);
+                Rest(3.9f);
+                Check(Scene[Part.Bridge].feedback.Prompt > .3f,"Stalled reassembly did not reveal the bridge");
+                Shot("IdleBridge");
                 Click(Part.Bridge);
                 Hold(Seat(Part.Bridge),1.03f);
                 Expect(RepairStage.Fasten);
@@ -242,7 +255,7 @@ namespace LastMinute.EditorBuild
                 Click(Part.Bridge);
                 Click(At(Part.Tray));
                 Rest(.42f);
-                Click(Part.Tweezers);
+                Check(Hand.Tool == Part.Tweezers,"Lost tweezers at the tray after switching orders");
                 Click(Part.DamagedGear);
                 Click(At(Part.Tray));
                 Rest(1.3f);

@@ -115,7 +115,7 @@ namespace LastMinute
                 ledger.Step(dt,opening.Choosing,opening.Chosen);
             }
 
-            UpdateToolPrompts();
+            UpdateToolPrompts(dt);
             scene[Part.MatEdge].feedback.Prompt = opening.Waiting && cameraRig.Mode != ViewMode.Room ?
                 .18f+.13f*Mathf.Cos(Day.Clock*4.8f) : 0;
             if (Closing)
@@ -225,9 +225,13 @@ namespace LastMinute
             }
         }
 
-        void UpdateToolPrompts()
+        Part pendingPart;
+        float pendingTime;
+
+        void UpdateToolPrompts(float dt)
         {
             Part required = Part.None;
+            Part detail = Part.None;
             bool unlatch = false;
             if (Active != null && !opening.Serving && !Motion && !ledger.Open && !cabinet.HasDrawer &&
                 cameraRig.Mode != ViewMode.Boxes && !(opening.Waiting && cameraRig.Mode == ViewMode.Room) && !repair.Coffee.Drinking && !opening.remote.Held &&
@@ -242,22 +246,65 @@ namespace LastMinute
                         RepairStage.Unlatch when repair.Crystal.NeedsTweezers => Part.Tweezers,
                         RepairStage.Diagnose or RepairStage.Unfasten or RepairStage.Fasten or RepairStage.Regulate => Part.Driver,
                         RepairStage.LiftBridge or RepairStage.Extract or RepairStage.RefitBridge => Part.Tweezers,
+                        RepairStage.Replace when Active.HasSpare && hand.Tool is Part.Key or Part.Driver => Part.Tweezers,
                         RepairStage.Wind => Part.Key,
                         _ => Part.None
                     };
+                    if (cameraRig.Mode != ViewMode.Room && !repair.MidGesture &&
+                        (hand.Tool == required || stage == RepairStage.Replace && hand.Tool == Part.Tweezers))
+                        detail = PocketDetail(stage);
                 }
                 else if (Kit && !Kit.Locked && !Kit.Holding) required = Kit.RequiredTool;
             }
             float pulse = .65f + .2f*Mathf.Sin(Seconds*4.2f);
+            bool wrongTool = hand.Tool != Part.None && hand.Tool != Part.Loupe && hand.Tool != required;
             for (Part id = Part.Loupe; id <= Part.Key; id++)
             {
                 var item = scene[id];
                 bool needed = id == required && id != hand.Tool;
-                item.feedback.Prompt = needed ? pulse : 0;
+                item.feedback.Prompt = needed ? pulse + (wrongTool ? .42f : 0) : 0;
             }
             scene[Part.Latch].feedback.Prompt = unlatch ? pulse*1.35f : 0;
+            // Hover can brighten the wheel immediately. The idle cue follows
+            // the next actionable part, even if the player clicks elsewhere.
             scene[Part.DamagedGear].feedback.Prompt = 0;
+            if (pendingPart != detail)
+            {
+                if (pendingPart != Part.None) scene[pendingPart].feedback.Prompt = 0;
+                pendingPart = detail;
+                pendingTime = 0;
+            }
+            if (detail != Part.None)
+            {
+                pendingTime += dt;
+                scene[detail].feedback.Prompt = pulse*Mathf.SmoothStep(0,.85f,(pendingTime-3f)/.7f);
+            }
             Storage.ShowQueue(Active == null && !opening.Serving && !Motion,pulse);
+        }
+
+        Part PocketDetail(RepairStage stage)
+        {
+            var left = manager.Game.Assembly.Left;
+            var right = manager.Game.Assembly.Right;
+            switch (stage)
+            {
+                case RepairStage.Diagnose:
+                case RepairStage.Unfasten:
+                    return left.InTray || !right.InTray && right.Lift > left.Lift ? right.Id : left.Id;
+                case RepairStage.Fasten:
+                    if (!left.InTray && !left.Tight) return left.Id;
+                    if (!right.InTray && !right.Tight) return right.Id;
+                    return left.InTray ? left.Id : right.Id;
+                case RepairStage.LiftBridge:
+                case RepairStage.RefitBridge:
+                    return Part.Bridge;
+                case RepairStage.Extract:
+                    return Part.DamagedGear;
+                case RepairStage.Replace when Active.HasSpare:
+                    return Part.SpareGear;
+                default:
+                    return Part.None;
+            }
         }
 
         void Ready()

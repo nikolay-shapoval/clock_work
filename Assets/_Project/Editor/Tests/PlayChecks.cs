@@ -266,6 +266,9 @@ namespace LastMinute.EditorBuild
                 Click(Part.Tweezers);
                 Drag(Part.Bridge,At(Part.Tray));
                 Expect(RepairStage.Extract);
+                Check(Hand.Tool == Part.Tweezers && Hand.Payload == Part.None,"Bridge deposit should keep empty tweezers");
+                Hand.ReturnAll();
+                Rest();
                 Click(Part.DamagedGear);
                 Check(!Hand.Busy,"Bare-hand extraction");
                 Click(Part.Tweezers);

@@ -445,9 +445,15 @@ namespace LastMinute.EditorBuild
                 Rest(1.32f);
                 Check(Shift.cabinet.Lit == slot,"Unlit drawer "+slot);
                 Check(Rig.Mode == ViewMode.Cabinet,"Required drawer was not brought into view");
+                var drawer = Shift.cabinet.slots[(int)slot];
+                float travel = drawer.closed.z - drawer.face.transform.localPosition.z;
+                Check(travel > .15f && travel < .21f && Shift.cabinet.Open == Drawer.None &&
+                    drawer.socket.feedback.Prompt == 0 && Current.Required == slot,
+                    "Suggested drawer did not peek, or exposed stock before the click: "+slot);
                 Shot(slot+"-Lit");
                 Tap(Part.Springs+(int)slot,1.27f);
-                Check(Shift.cabinet.Open == slot,"Wrong drawer");
+                Check(Shift.cabinet.Open == slot && drawer.openness == 1 && drawer.socket.feedback.Prompt > 0,
+                    "Wrong drawer or unlit stock");
                 Shot(slot+"-Open");
                 Tap(Part.PinSupply+(int)slot,2.4f);
                 Check(Current.Required == Drawer.None && !Shift.cabinet.Busy,"Part did not reach tray");

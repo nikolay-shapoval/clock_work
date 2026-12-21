@@ -6,11 +6,13 @@ namespace LastMinute
     {
         public Transform broken, scrap, square, hammer, marker, alarm, setting, seconds, testPin;
         public float Error { get; private set; }
-        public float Tolerance => Mathf.Min(.32f,Profile.tolerance+Mathf.Max(0,Misses-1)*.025f);
+        public float Tolerance => Mathf.Min(.32f,Profile.tolerance+.04f+Mathf.Max(0,Misses-1)*.025f);
         public bool Beat => StepId == JobStep.Rhythm && Error <= Tolerance && beatIndex > lastHit;
         int beatIndex, lastHit;
         bool ringing;
         Transform windingContact;
+        Vector3 settingRest;
+        Quaternion settingRotation;
         Quaternion lastStrikePose;
         protected override float CarryHeight => 1.17f;
         public override Part RequiredTool => StepId == JobStep.WindAlarm ? Part.Key : Part.None;
@@ -19,6 +21,8 @@ namespace LastMinute
         public override void Initialize(GameManager game)
         {
             base.Initialize(game);
+            settingRest = setting.localPosition;
+            settingRotation = setting.localRotation;
             if (marker) marker.gameObject.SetActive(false);
             var target = System.Array.Find(targets,item => item.id == Part.Test);
             // The moving striker is the actual click target; its old timing
@@ -127,6 +131,8 @@ namespace LastMinute
                     Enter(JobStep.SetAlarm);
                     break;
                 case JobStep.SetAlarm:
+                    setting.localPosition = settingRest;
+                    setting.localRotation = settingRotation;
                     effects.Glint(setting,.115f,.28f);
                     Finish();
                     break;
@@ -180,6 +186,14 @@ namespace LastMinute
                 int beat = Mathf.FloorToInt(age*2);
                 if (beat != Mathf.FloorToInt((age-dt)*2))
                     audioBank.At((beat & 1)==0 ? VisitSound.Tick : VisitSound.Tock,body.position,.83f,.88f);
+            }
+            if (StepId == JobStep.SetAlarm)
+            {
+                // A light pull and twist around the stem, with a rest between turns.
+                float t = Mathf.Clamp01(Mathf.Repeat(age,2.4f)/1.14f);
+                float lift = Mathf.Sin(Mathf.PI*t);
+                setting.localPosition = settingRest + Vector3.right*(.02f*lift*lift);
+                setting.localRotation = settingRotation*Quaternion.AngleAxis(26f*lift*Mathf.Sin(t*2*Mathf.PI),Vector3.up);
             }
             if (StepId == JobStep.Prove)
             {
