@@ -61,11 +61,11 @@ namespace LastMinute
 
         static readonly Dictionary<string, string> Lines = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            { "Springs", "Пружины" },
-            { "Keys", "Ключи" },
+            { "Spring bars", "Шпильки" },
+            { "Alarm keys", "Барашки" },
             { "Hands", "Стрелки" },
             { "Screws", "Винты" },
-            { "Axles", "Оси" },
+            { "Wheels", "Колёса" },
             { "Crystals", "Стёкла" },
             { "Pins", "Шпильки" },
             { "Orders", "Заказы" },

@@ -17,7 +17,7 @@ namespace LastMinute.EditorBuild
                 Box(frame,"Slide","Panel",P(0,.057f+.789f*i,0),P(3.959f,.076f,1.035f));
             Box(frame,"Shelf","Oak",P(0,1.728f,0),P(4.079f,.084f,1.114f));
             Fuse(frame,"Drawer rails");
-            string[] contents = {"Springs","Keys","Hands","Screws","Axles","Crystals"};
+            string[] contents = {"Spring bars","Alarm keys","Hands","Screws","Wheels","Crystals"};
             float[] loose = {0,.047f,.012f,.02f,.123f,.019f};
             for (int i=0;i<contents.Length;i++)
             {
@@ -27,7 +27,8 @@ namespace LastMinute.EditorBuild
                 Box(front,"Plate","Tin",P(0,0,-.088f),P(1.262f,.763f,.106f),.023f,.019f);
                 var strip = Group(front,"Masking tape",P(-.025f,.129f,-.145f),P(0,0,(5-i)%3*3-3.5f));
                 Box(strip,"Label","Paper",Vector3.zero,P(.926f,.304f,.009f),.003f,.002f);
-                Letter(strip,"Pencil",contents[i],pen,.204f,P(0,.008f,-.009f),"243B57",.9f)
+                float height = (Drawer)i is Drawer.Springs or Drawer.Keys ? .18f : .204f;
+                Letter(strip,"Pencil",contents[i],pen,height,P(0,.008f,-.009f),"243B57",.9f)
                     .transform.localEulerAngles=Vector3.zero;
                 Disk(front,"Mount","Iron",P(0,-.183f,-.14f),.106f,.078f,.006f,24,P(90,0,0));
                 var pull = Disk(t,"Pull","Ebony",P(0,-.183f,-.221f),.088f,.131f,.027f,24,P(90,0,0));
