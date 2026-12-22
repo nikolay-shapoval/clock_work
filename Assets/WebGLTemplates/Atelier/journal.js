@@ -11,15 +11,41 @@
   const revision = document.querySelector('meta[name="clockwork-revision"]');
   const build = revision ? revision.content : "release";
   const test = params.get("cwtest") === "1";
+  const browserKey = "clockwork.visitor.v1";
+  const testKey = browserKey + ".qa";
+  let visitor;
   let disabled = params.get("stats") === "off";
+  if (production && (disabled || privacySignal)) {
+    try {
+      localStorage.removeItem(browserKey);
+      localStorage.removeItem(testKey);
+    } catch (_) {}
+  }
   try {
     if (disabled) localStorage.setItem(optOut, "1");
     if (params.get("stats") === "on") localStorage.removeItem(optOut);
-    disabled = localStorage.getItem(optOut) === "1";
+    disabled = disabled || localStorage.getItem(optOut) === "1";
   } catch (_) {}
   const online = () => production && !privacySignal && !disabled;
   const terminal = s => ["completed","restart","title","closed","quit"].includes(s);
   let current = null, serial = 0, lastSend = 0, pending = null, sendTimer = 0, inCache = false;
+
+  // Only an actual play session can create a code. A throwaway ID on every reload
+  // would inflate the visitor count when storage is unavailable.
+  function browserCode() {
+    const key = test ? testKey : browserKey;
+    const valid = value => /^[a-f0-9]{32}$/.test(value) && value !== "0".repeat(32);
+    try {
+      const saved = localStorage.getItem(key);
+      if (valid(saved)) return saved;
+      const random = crypto.getRandomValues(new Uint8Array(16));
+      const code = Array.from(random, b => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(key, code);
+      const stored = localStorage.getItem(key);
+      if (valid(stored)) return stored;
+    } catch (_) {}
+    return null;
+  }
 
   function history() {
     const rows = [];
@@ -43,6 +69,9 @@
     try {
       const packet = { ...row };
       delete packet.version;
+      // Keep the persistent code out of the shift history and downloadable files.
+      if (visitor === undefined) visitor = browserCode();
+      if (visitor) packet.visitor = visitor;
       fetch(collector + "/api/shifts", {
         method:"POST", body:JSON.stringify(packet), credentials:"omit", mode:"cors",
         referrerPolicy:"origin", keepalive:true
@@ -108,7 +137,14 @@
     if (e.persisted) { inCache = false; visibility(); }
   });
   window.addEventListener("online", visibility);
-  window.addEventListener("storage", e => { if (e.key === optOut) disabled = e.newValue === "1"; });
+  window.addEventListener("storage", e => {
+    if (e.key === optOut) {
+      disabled = e.newValue === "1";
+      if (disabled) { pending = null; visitor = null; }
+    }
+    if (e.key === null || (e.key === (test ? testKey : browserKey) && !e.newValue))
+      visitor = null;
+  });
 
   window.ClockWorkJournal = {
     save,
@@ -139,7 +175,7 @@
       notice.target = "_blank";
       notice.rel = "noopener noreferrer";
       notice.className = "privacy";
-      notice.textContent = online() ? (ru ? "Анонимная статистика · Настройки" : "Anonymous play stats · Settings") :
+      notice.textContent = online() ? (ru ? "Статистика посещений · Настройки" : "Play stats · Settings") :
         (ru ? "Отправка статистики отключена" : "Play stats disabled");
       lobby.appendChild(notice);
     }

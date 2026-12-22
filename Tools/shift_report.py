@@ -1,18 +1,20 @@
 """Summarise CLOCK WORK shifts from player files, a browser export, or private Sites rows."""
 import argparse
 import base64
-from collections import Counter
-from datetime import datetime, timezone
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
 import gzip
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 from statistics import median, mean
 import sys
 import time
 
 FINAL = {"completed", "closed", "restart", "quit", "title"}
+MOSCOW = timezone(timedelta(hours=3))
 REASONS = {"completed": "пройдена", "closed": "закрыта", "quit": "выход",
            "restart": "заново", "title": "в меню", "paused": "пауза", "hidden": "в фоне",
            "left": "ушёл со страницы", "running": "играет"}
@@ -72,6 +74,7 @@ def history(row):
 def load(paths, include_tests=False):
     """Ignore repeat imports and stale checkpoints. Never count an export as a new launch."""
     latest = {}
+    browsers = {}
     for arg in paths:
         path = Path(arg)
         for file in sorted(path.glob("*.json")) if path.is_dir() else [path]:
@@ -92,12 +95,76 @@ def load(paths, include_tests=False):
                     continue
                 rank = (row["status"] in FINAL, row.get("sequence", 0), row["elapsedMs"], row["updated"])
                 key = key_for(row["id"])
+                # The local export can be newer than the matching server snapshot.
+                code = row.pop("visitor", None)
+                if isinstance(code, str) and re.fullmatch(r"[a-f0-9]{64}", code):
+                    browsers[key] = code
                 if key not in latest or rank > latest[key][0]:
                     latest[key] = rank, row
+    for key, browser in browsers.items():
+        latest[key][1]["visitor"] = browser
     return sorted((entry[1] for entry in latest.values()), key=lambda r: (r["started"], r["updated"]))
 
 
-def report(rows, now, timeline=False):
+def visitor_report(rows, now, details=False, since=None):
+    """A restart belongs to its original launch, even when it crosses midnight."""
+    launches = defaultdict(list)
+    for row in rows:
+        launches[key_for(row["launch"])].append(row)
+    grouped = defaultdict(list)
+    unknown = 0
+    for attempts in launches.values():
+        codes = {r["visitor"] for r in attempts if r.get("visitor")}
+        if len(codes) != 1:
+            unknown += 1
+            continue
+        grouped[next(iter(codes))].append(attempts)
+
+    print(f"Запусков с кодом браузера {len(launches)-unknown} · Без привязки {unknown}")
+    if not grouped:
+        print("Для подсчёта уникальных браузеров пока нет данных.")
+        return
+    today = datetime.fromtimestamp(now, MOSCOW).date()
+    active = passed = repeats = next_day = eligible = new = returning = 0
+    lines = []
+    for number, visits in enumerate(grouped.values(), 1):
+        starts = [datetime.fromtimestamp(v[0]["started"], MOSCOW) for v in visits]
+        first = starts[0].date()
+        attempts = [r for visit in visits for r in visit]
+        wins = sum(r["status"] == "completed" for r in attempts)
+        played = any(r.get("firstInputMs", -1) >= 0 for r in attempts)
+        repeats += len(visits) > 1
+        active += played
+        passed += played and wins > 0
+        # A partial second day would make the return rate appear lower in the morning.
+        if first + timedelta(days=1) < today:
+            eligible += 1
+            next_day += any(d.date() == first + timedelta(days=1) for d in starts[1:])
+        if since and starts[-1] >= since:
+            if starts[0] >= since:
+                new += 1
+            else:
+                returning += 1
+        if details:
+            elapsed = sum(r["elapsedMs"] for r in attempts)
+            lines.append(f"  №{number} · {starts[0]:%d.%m.%Y %H:%M} → {starts[-1]:%d.%m.%Y %H:%M}"
+                         f" · запусков {len(visits)} · смен {len(attempts)} · пройдено {wins}"
+                         f" · {duration(elapsed)}" + ("" if played else " · без действий"))
+    print(f"Уникальных браузеров {len(grouped)} · С действиями {active} · "
+          f"Запускали один раз {len(grouped)-repeats} · Запускали повторно {repeats}")
+    if active:
+        print(f"Прошли хотя бы раз среди игравших {passed}/{active} ({100 * passed / active:.1f}%)")
+    if eligible:
+        print(f"Повторный запуск на следующий день {next_day}/{eligible} "
+              f"({100 * next_day / eligible:.1f}%, только полные дни по МСК)")
+    if since:
+        print(f"С {since:%d.%m.%Y %H:%M} МСК · Впервые в журнале {new} · Уже были раньше {returning}")
+    if details:
+        print("Браузеры по первому и последнему запуску (МСК)")
+        print(*lines, sep="\n")
+
+
+def report(rows, now, timeline=False, visitors=False, since=None):
     total = len(rows)
     launches = len({key_for(r["launch"]) for r in rows})
     complete = [r["elapsedMs"] for r in rows if r["status"] == "completed"]
@@ -105,6 +172,7 @@ def report(rows, now, timeline=False):
     print(f"Запусков {launches} · Смен {total} · С действиями {engaged} · Без действий {total-engaged}")
     if not rows:
         return
+    visitor_report(rows, now, visitors, since)
     print(f"Пройдено {len(complete)}/{total} ({100 * len(complete) / total:.1f}%) · "
           f"Начато заново до финала {sum(r['status']=='restart' for r in rows)}")
     if complete:
@@ -157,12 +225,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="*", help="JSON files or a directory of saved shifts")
     parser.add_argument("--steps", action="store_true", help="print the individual timelines")
+    parser.add_argument("--visitors", action="store_true", help="also list visits by browser without exposing IDs")
+    parser.add_argument("--since", type=datetime.fromisoformat,
+                        help="count new and returning browsers since YYYY-MM-DD or YYYY-MM-DDTHH:MM (Moscow time)")
     parser.add_argument("--include-tests", action="store_true", help="include marked web QA runs")
     args = parser.parse_args()
     default = Path(os.environ.get("USERPROFILE", Path.home())) / "AppData/LocalLow/Mandragora/CLOCK WORK/Shifts"
     if not args.files and not default.is_dir():
         parser.error("Укажите файл выгрузки или папку с записями смен.")
-    report(load(args.files or [default], args.include_tests), time.time(), args.steps)
+    since = args.since
+    if since:
+        since = since.astimezone(MOSCOW) if since.tzinfo else since.replace(tzinfo=MOSCOW)
+    report(load(args.files or [default], args.include_tests), time.time(), args.steps, args.visitors, since)
 
 
 if __name__ == "__main__":

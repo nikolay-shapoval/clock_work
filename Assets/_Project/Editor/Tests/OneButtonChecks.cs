@@ -14,6 +14,29 @@ namespace LastMinute.EditorBuild
                 Step(point,up:true);
             }
 
+            void PickBridgeByEye(int end)
+            {
+                var beam = Scene[Part.Bridge].transform.Find("Polished bridge");
+                var errors = Game.Statistics.Mistakes;
+                for (int i = 0; i < 2; i++)
+                {
+                    var eye = beam.Find("Eye " + i);
+                    for (int degrees = 0; degrees < 360; degrees += 10)
+                    {
+                        float angle = degrees * Mathf.Deg2Rad;
+                        var rim = new Vector3(.085f * Mathf.Cos(angle), .038f, .085f * Mathf.Sin(angle));
+                        Step(Scene.Project(eye.TransformPoint(rim)));
+                        Check(Sequence.Focus == Part.Bridge && Hand.Payload == Part.None,
+                            $"Bridge eye {i} at {degrees} degrees in {Game.Stage} hit {Sequence.Focus} or grabbed on hover");
+                    }
+                }
+                var target = beam.Find("Eye " + end);
+                var edge = target.localPosition.normalized * .1f + Vector3.up * .038f;
+                Click(Scene.Project(target.TransformPoint(edge)));
+                Check(Hand.Payload == Part.Bridge && Game.Statistics.Mistakes == errors,
+                    $"Failed to grip the outside of bridge eye {end} in {Game.Stage}");
+            }
+
             public void HoldRepair()
             {
                 Click(Part.Watch);
@@ -70,7 +93,7 @@ namespace LastMinute.EditorBuild
                 Check(Hand.Tool == Part.Tweezers && Rig.Mode == ViewMode.Watch,
                     "Clicking the tweezers activated the camera's Back action");
                 Rest(.95f);
-                Click(Part.Bridge);
+                PickBridgeByEye(0);
                 Click(At(Part.Tray));
                 Rest(2.5f);
                 Check(Hand.Tool == Part.Tweezers && Hand.Payload == Part.None &&
@@ -109,7 +132,7 @@ namespace LastMinute.EditorBuild
                 Rest(3.9f);
                 Check(Scene[Part.Bridge].feedback.Prompt > .3f,"Stalled reassembly did not reveal the bridge");
                 Shot("IdleBridge");
-                Click(Part.Bridge);
+                PickBridgeByEye(1);
                 Hold(Seat(Part.Bridge),1.03f);
                 Expect(RepairStage.Fasten);
                 Rest();

@@ -177,6 +177,7 @@ namespace LastMinute.EditorBuild
             Box(beam,"Polished inlay","Blued",P(0,.033f,0),P(.039f,.006f,.644f),.012f,.002f,P(0,-26.43f,0));
             Disk(beam,"End stone","Ruby",P(0,.053f,0),.042f,.023f,.01f,32);
             var screws = new ScrewController[2];
+            const float eyeRadius = .107f;
             watch.bridgePosts = new GameObject[2];
             watch.holes = new GameObject[2];
             for (int i = 0; i < 2; i++)
@@ -184,7 +185,7 @@ namespace LastMinute.EditorBuild
                 var v = BridgeVector * (i == 0 ? -1 : 1);
                 var hole = i == 0 ? Part.LeftHole : Part.RightHole;
                 var id = i == 0 ? Part.LeftScrew : Part.RightScrew;
-                Ring(beam,"Eye " + i,"Steel",v,.045f,.107f,.077f,.01f,40);
+                Ring(beam,"Eye " + i,"Steel",v,.045f,eyeRadius,.077f,.01f,40);
                 Disk(seats,"Socket " + i,"Bronze",BridgeAxis + v + P(0,-.067f,0),.096f,.129f,.005f,36);
                 Vector3 centre = BridgeAxis + v + P(0,.067f,0);
                 watch.bridgePosts[i] = Wire(seats,"Post " + i,"Guide",centre-Vector3.up*.062f,.087f,.012f,32).gameObject;
@@ -208,7 +209,10 @@ namespace LastMinute.EditorBuild
             watch.screws = screws;
             var mount = Seat(seats,Part.Bridge,Part.Bridge,BridgeAxis,.341f,.18f,18);
             mount.symmetry = 2;
-            var bridgeHit = Hit(bridge,Part.Bridge,"Retaining bridge",Vector3.zero,P(.432f,.14f,.832f),3,30);
+            // Both eyes extend beyond the diagonal bar, including when it lies in the tray.
+            const float reach = eyeRadius + .022f;
+            var size = P(2 * (Mathf.Abs(BridgeVector.x) + reach),.14f,2 * (Mathf.Abs(BridgeVector.z) + reach));
+            var bridgeHit = Hit(bridge,Part.Bridge,"Retaining bridge",Vector3.zero,size,3,30);
             Movable(bridgeHit,mount.Anchor,.68f);
         }
     }
