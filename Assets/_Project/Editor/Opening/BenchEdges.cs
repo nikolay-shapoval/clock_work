@@ -36,7 +36,7 @@ namespace LastMinute.EditorBuild
             Box(tray,"Cross piece","Card",P(0,.31f,-.018f),P(2.74f,.312f,.038f));
             Box(tray,"Label holder","Bronze",P(0,.281f,-.94f),P(1.37f,.331f,.049f));
             Box(tray,"Faded label","Paper",P(0,.281f,-.969f),P(1.279f,.26f,.018f));
-            Letter(tray,"Drawer name","На запчасти",pen,.181f,P(0,.28f,-.983f),"32425B",1.24f)
+            Letter(tray,"Drawer name","For parts",pen,.181f,P(0,.28f,-.983f),"32425B",1.24f)
                 .transform.localRotation=Quaternion.identity;
             for (int i=0;i<6;i++)
             {
@@ -179,8 +179,8 @@ namespace LastMinute.EditorBuild
                 if(i<4) continue;
                 Engrave(packet,"Envelope flap","Scuff",P(0,.069f,0),g =>
                     g.Stroke(.012f,P(-.932f,0,.567f),P(-.05f,0,.191f),P(.928f,0,.567f)));
-                Letter(packet,"Job","№ 047",pen,.234f,P(.259f,.077f,-.044f),"39435A",1.091f,4);
-                Letter(packet,"Customer","Стекло",pen,.182f,P(.346f,.077f,-.322f),"39435A",.82f,-2);
+                Letter(packet,"Job","No. 047",pen,.234f,P(.259f,.077f,-.044f),"39435A",1.091f,4);
+                Letter(packet,"Customer","Crystal",pen,.182f,P(.346f,.077f,-.322f),"39435A",.82f,-2);
             }
             for(int i=-1;i<=1;i+=2)
             {

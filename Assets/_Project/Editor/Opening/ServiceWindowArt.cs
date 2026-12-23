@@ -76,7 +76,7 @@ namespace LastMinute.EditorBuild
             Box(back,"Divider","Olive paint",P(.937f,1.305f,-.092f),P(.152f,.802f,.121f));
             Engrave(back,"Reeding","Ruler",P(0,0,-.021f),Reeds,P(-90,0,0));
             Plate(back,"Opening hours","Paper",P(1.612f,-.637f,-.047f),P(1.478f,.871f,.016f));
-            Letter(back,"Open","ОТКРЫТО",sans,.201f,P(1.612f,-.637f,-.058f),"8A2821").transform.localEulerAngles=Vector3.zero;
+            Letter(back,"Open","OPEN",sans,.201f,P(1.612f,-.637f,-.058f),"8A2821",1.32f).transform.localEulerAngles=Vector3.zero;
             Fuse(sash,"Sash");
 
             var glass = service.glass = Group(sash,"Loose pane");

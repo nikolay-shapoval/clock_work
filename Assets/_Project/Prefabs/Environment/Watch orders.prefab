@@ -13659,7 +13659,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u2116 049"
+  m_text: ''
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
   m_sharedMaterial: {fileID: -354712419087681307, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
@@ -14380,7 +14380,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u2116 051"
+  m_text: ''
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
   m_sharedMaterial: {fileID: -354712419087681307, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
@@ -15384,6 +15384,7 @@ GameObject:
   - component: {fileID: 7772409713023047470}
   - component: {fileID: 4778851168541748952}
   - component: {fileID: 9011793862617652206}
+  - component: {fileID: 9011793862617659378}
   m_Layer: 0
   m_Name: Yesterday's orders
   m_TagString: Untagged
@@ -15479,7 +15480,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0410\u043D\u0438     \u0441\u0442\u0435\u043A\u043B\u043E"
+  m_text: Ani     crystal
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
   m_sharedMaterial: {fileID: -6206003744419814407, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
@@ -15554,6 +15555,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 4778851168541748952}
   m_maskType: 0
+--- !u!114 &9011793862617659378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2048269077635443998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1c3a6fa986e12c2663d4dde94df69a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
+  label: {fileID: 9011793862617652206}
+  english: Ani     crystal
+  originalSize: 1.58
+  limit: 1.37
 --- !u!1 &2049183836297398248
 GameObject:
   m_ObjectHideFlags: 0
@@ -17829,7 +17846,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u2116 048"
+  m_text: ''
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
   m_sharedMaterial: {fileID: -354712419087681307, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
@@ -22760,7 +22777,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u2116 050"
+  m_text: ''
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
   m_sharedMaterial: {fileID: -354712419087681307, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
@@ -23422,6 +23439,7 @@ MonoBehaviour:
     repair: {fileID: 648038103274884995}
     cost: {fileID: 8712379010738897222}
     paid: {fileID: 4429515663211648258}
+    boxNumber: {fileID: 969431276121843498}
   - paper: {fileID: 9138120577977710214}
     box: {fileID: 7259748404699998321}
     strike: {fileID: 2701783730787349846}
@@ -23434,6 +23452,7 @@ MonoBehaviour:
     repair: {fileID: 2601212463556656057}
     cost: {fileID: 1285363803380313461}
     paid: {fileID: 1767318154399702396}
+    boxNumber: {fileID: 327259634068238256}
   - paper: {fileID: 5615021763249222188}
     box: {fileID: 6230760369264126621}
     strike: {fileID: 3379229932350359291}
@@ -23446,6 +23465,7 @@ MonoBehaviour:
     repair: {fileID: 6588006656624834537}
     cost: {fileID: 6798787215148490371}
     paid: {fileID: 4070423504023264150}
+    boxNumber: {fileID: 7331661075978434802}
   - paper: {fileID: 900848692418094775}
     box: {fileID: 6836155964583172952}
     strike: {fileID: 7295341783019759800}
@@ -23458,6 +23478,7 @@ MonoBehaviour:
     repair: {fileID: 4732207437568492303}
     cost: {fileID: 897086773792982234}
     paid: {fileID: 2769703465365925057}
+    boxNumber: {fileID: 1517999655173615984}
   - paper: {fileID: 4845165338748747432}
     box: {fileID: 5271315279603585712}
     strike: {fileID: 3114936471650886129}
@@ -23470,6 +23491,7 @@ MonoBehaviour:
     repair: {fileID: 1793369283351576837}
     cost: {fileID: 1833370120710147523}
     paid: {fileID: 2483109647696862267}
+    boxNumber: {fileID: 8015799371851394179}
   book: {fileID: 4534942858612853608}
   pen: {fileID: 8298011729126447594}
   landing: {fileID: 1367630046690879736}
@@ -34241,6 +34263,7 @@ GameObject:
   - component: {fileID: 3422299774159056751}
   - component: {fileID: 6650199355413634882}
   - component: {fileID: 344698770163189589}
+  - component: {fileID: 344698770163196761}
   m_Layer: 0
   m_Name: Yesterday's orders
   m_TagString: Untagged
@@ -34336,7 +34359,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0420\u043E\u0437\u0430    \u0440\u0435\u043C."
+  m_text: Rosa    repair
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
   m_sharedMaterial: {fileID: -6206003744419814407, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
@@ -34411,6 +34434,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 6650199355413634882}
   m_maskType: 0
+--- !u!114 &344698770163196761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4452399108280642978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1c3a6fa986e12c2663d4dde94df69a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
+  label: {fileID: 344698770163189589}
+  english: Rosa    repair
+  originalSize: 1.58
+  limit: 1.37
 --- !u!1 &4454824793191795486
 GameObject:
   m_ObjectHideFlags: 0
@@ -46418,7 +46457,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u2116 052"
+  m_text: ''
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
   m_sharedMaterial: {fileID: -354712419087681307, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
@@ -50744,6 +50783,7 @@ GameObject:
   - component: {fileID: 3850818045711513110}
   - component: {fileID: 106358022541501561}
   - component: {fileID: 7750380275665524333}
+  - component: {fileID: 7750380275665531505}
   m_Layer: 0
   m_Name: Yesterday's orders
   m_TagString: Untagged
@@ -50839,7 +50879,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0421\u0435\u0432\u0430\u043A   \u043E\u0441\u044C"
+  m_text: Sevak   axle
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
   m_sharedMaterial: {fileID: -6206003744419814407, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
@@ -50914,6 +50954,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 106358022541501561}
   m_maskType: 0
+--- !u!114 &7750380275665531505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6947240062580378073}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1c3a6fa986e12c2663d4dde94df69a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
+  label: {fileID: 7750380275665524333}
+  english: Sevak   axle
+  originalSize: 1.58
+  limit: 1.37
 --- !u!1 &6950106112583428927
 GameObject:
   m_ObjectHideFlags: 0
@@ -56205,6 +56261,7 @@ GameObject:
   - component: {fileID: 7304823774301642749}
   - component: {fileID: 2017381669010273811}
   - component: {fileID: 7452587651870769116}
+  - component: {fileID: 7452587651870776288}
   m_Layer: 0
   m_Name: Yesterday's orders
   m_TagString: Untagged
@@ -56300,7 +56357,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0410\u0440\u0430\u043C   \u0437\u0430\u0432\u043E\u0434"
+  m_text: Aram   winding
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
   m_sharedMaterial: {fileID: -6206003744419814407, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
@@ -56375,6 +56432,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 2017381669010273811}
   m_maskType: 0
+--- !u!114 &7452587651870776288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7668195753604672752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1c3a6fa986e12c2663d4dde94df69a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
+  label: {fileID: 7452587651870769116}
+  english: Aram   winding
+  originalSize: 1.58
+  limit: 1.37
 --- !u!1 &7687435905058064639
 GameObject:
   m_ObjectHideFlags: 0
@@ -64025,6 +64098,7 @@ GameObject:
   - component: {fileID: 4799117493327154199}
   - component: {fileID: 1796325452964298245}
   - component: {fileID: 7018550943055732394}
+  - component: {fileID: 7018550943055739566}
   m_Layer: 0
   m_Name: Yesterday's orders
   m_TagString: Untagged
@@ -64120,7 +64194,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0413\u0430\u0433\u0438\u043A    \u0440\u0435\u043C."
+  m_text: Gagik    repair
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
   m_sharedMaterial: {fileID: -6206003744419814407, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
@@ -64195,6 +64269,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 1796325452964298245}
   m_maskType: 0
+--- !u!114 &7018550943055739566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8517418408081997230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1c3a6fa986e12c2663d4dde94df69a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
+  label: {fileID: 7018550943055732394}
+  english: Gagik    repair
+  originalSize: 1.58
+  limit: 1.37
 --- !u!1 &8527567561672998567
 GameObject:
   m_ObjectHideFlags: 0

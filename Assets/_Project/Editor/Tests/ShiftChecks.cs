@@ -52,6 +52,11 @@ namespace LastMinute.EditorBuild
                 yield return null;
             }
             var replay = new MousePath(manager);
+            if (Flag("-shopLanguage"))
+            {
+                replay.ShopLanguage();
+                yield break;
+            }
             if (Flag("-catchFocus") || Flag("-catchMiss"))
             {
                 replay.SuspendedCatch(Flag("-catchMiss"));
@@ -195,6 +200,55 @@ namespace LastMinute.EditorBuild
             OpeningSequenceController Intro => manager.opening;
             WorkbenchCameraController Rig => Sequence.cameraRig;
             void Shot(string name) => WorkshopCapture.Frame(manager,"Shift-"+name);
+
+            public void ShopLanguage()
+            {
+                var book = Shift.ledger;
+                var lines = Object.FindObjectsByType<TranslatedText>();
+                void Verify(string key, string expected)
+                {
+                    var binding = Array.Find(lines,line => line.english == key && line.isActiveAndEnabled);
+                    Check(binding && binding.label.text == expected,"Incorrect shop lettering for " + key);
+                    binding.label.ForceMeshUpdate();
+                    Check(binding.label.textBounds.size.x <= binding.limit + .01f,"Text exceeds the sign for " + key);
+                }
+                Rest(1.35f);
+                Window(Shift.Day.First);
+                WaitFor(VisitStage.Offer,6);
+                Rest(.4f);
+                foreach (var lang in new[] { Language.English, Language.Russian })
+                {
+                    WorkshopLanguage.Select(lang,false);
+                    bool ru = lang == Language.Russian;
+                    Verify("WATCH REPAIR",ru ? "РЕМОНТ ЧАСОВ" : "WATCH REPAIR");
+                    Verify("OPEN",ru ? "ОТКРЫТО" : "OPEN");
+                    Verify("No. 047",ru ? "№ 047" : "No. 047");
+                    Verify("Crystal",ru ? "Стекло" : "Crystal");
+                    Verify("For parts",ru ? "На запчасти" : "For parts");
+                    Verify("Ani     crystal",ru ? "Ани     стекло" : "Ani     crystal");
+                    Check(book.number.text == (ru ? "№ 048" : "No. 048"),"First receipt number");
+                    Shot("Shop-"+lang);
+                }
+                Tap(Part.Offer);
+                Write();
+                book.ShowStub(Current);
+                foreach (var lang in new[] { Language.English, Language.Russian })
+                {
+                    WorkshopLanguage.Select(lang,false);
+                    bool ru = lang == Language.Russian;
+                    var prefix = ru ? "№ " : "No. ";
+                    Check(book.ticketNumber.text == prefix+"048" && book.rows[0].boxNumber.text == prefix+"048" &&
+                        book.number.text == prefix+"049","Switching language changed the active or next order number");
+                    Check(book.shop.text == (ru ? "РЕМ. ЧАСОВ" : "WATCH REPAIR") &&
+                        book.signature.text == (ru ? "Армен, Гюмри" : "Armen, Gyumri"),"Receipt lettering");
+                    foreach (var text in new[] { book.shop, book.number, book.signature, book.ticketNumber, book.rows[0].boxNumber })
+                    {
+                        text.ForceMeshUpdate(true);
+                        Check(text.textBounds.size.x <= text.rectTransform.rect.width + .01f,"Text exceeds the slip for " + text.text);
+                    }
+                }
+                Debug.Log("[TLM] Shop signs, envelope, receipt, stub and box number passed in both languages.");
+            }
 
             public void DeskFeedback()
             {

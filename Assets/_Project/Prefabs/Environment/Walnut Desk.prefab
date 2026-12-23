@@ -6293,6 +6293,7 @@ GameObject:
   - component: {fileID: 5330986510238999649}
   - component: {fileID: 1098245874887337}
   - component: {fileID: 6478833393643132181}
+  - component: {fileID: 6478833393643139353}
   m_Layer: 0
   m_Name: Service
   m_TagString: Untagged
@@ -6388,7 +6389,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0420\u0415\u041C\u041E\u041D\u0422 \u0427\u0410\u0421\u041E\u0412"
+  m_text: WATCH REPAIR
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
   m_sharedMaterial: {fileID: -354712419087681307, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
@@ -6463,6 +6464,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 1098245874887337}
   m_maskType: 0
+--- !u!114 &6478833393643139353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3808113290361009115}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1c3a6fa986e12c2663d4dde94df69a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
+  label: {fileID: 6478833393643132181}
+  english: WATCH REPAIR
+  originalSize: 2.8600001
+  limit: 2.26
 --- !u!1 &3918430787889005484
 GameObject:
   m_ObjectHideFlags: 0

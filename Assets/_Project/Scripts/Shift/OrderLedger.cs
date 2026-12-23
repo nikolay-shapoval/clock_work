@@ -13,7 +13,7 @@ namespace LastMinute
         {
             public Interactable paper, box;
             public Transform strike, check, boxTag, boxCheck, rest;
-            public TextMeshPro owner, description, repair, cost, paid;
+            public TextMeshPro owner, description, repair, cost, paid, boxNumber;
         }
 
         public Row[] rows;
@@ -43,6 +43,7 @@ namespace LastMinute
         int writingCount, writingCharacters;
         Vector3 writingOrigin;
         int nextNumber = 48;
+        string stubNumber;
         bool signed;
         public void Initialize(ShiftSchedule day, WorkbenchCameraController rig, AudioManager bank)
         {
@@ -112,9 +113,12 @@ namespace LastMinute
             Refresh();
         }
 
+        static string TicketLabel(string digits) => (WorkshopLanguage.Russian ? "№ " : "No. ") + digits;
+
         public void ShowStub(WorkOrder order)
         {
-            ticketNumber.text = "№ " + order.Number;
+            stubNumber = order.Number;
+            ticketNumber.text = TicketLabel(stubNumber);
             ticket.gameObject.SetActive(true);
         }
 
@@ -262,7 +266,8 @@ namespace LastMinute
             heading.text = ru ? "Заказы     19.XII.2003" : "Orders     19.XII.2003";
             shop.text = ru ? "РЕМ. ЧАСОВ" : "WATCH REPAIR";
             signature.text = ru ? "Армен, Гюмри" : "Armen, Gyumri";
-            number.text = "№ " + nextNumber.ToString("000");
+            number.text = TicketLabel(nextNumber.ToString("000"));
+            if (stubNumber != null) ticketNumber.text = TicketLabel(stubNumber);
             for (int i=0; i<rows.Length; i++)
             {
                 Row row = rows[i];
@@ -280,6 +285,7 @@ namespace LastMinute
                 Set(row.repair,work);
                 Set(row.cost,known ? entry.Profile.price.ToString() : "");
                 Set(row.paid,known && entry.Paid ? (ru ? "опл." : "paid") : "");
+                row.boxNumber.text = filled ? TicketLabel(entry.Number) : "";
                 row.boxTag.gameObject.SetActive(filled && !entry.Delivered);
                 row.boxCheck.gameObject.SetActive(filled && entry.Ready);
                 row.check.gameObject.SetActive(filled && entry.Ready);

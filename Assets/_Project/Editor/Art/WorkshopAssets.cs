@@ -267,7 +267,8 @@ namespace LastMinute.EditorBuild
             t.text = content;
             if (name != "Reading")
             {
-                float limit = name == "Pencil" || name == "Pins" || name == "Contents" || name == "Winding" ? width :
+                float limit = name is "Pencil" or "Pins" or "Contents" or "Winding" or "Service" or "Open" or
+                    "Drawer name" or "Job" or "Customer" or "Yesterday's orders" ? width :
                     name == "Inscription" || name == "Gilt lip" ? .98f :
                     name == "Request" || name == "Dedication" ? 2.06f :
                     name == "Limit" ? .92f : .34f;

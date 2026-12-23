@@ -26,7 +26,7 @@ namespace LastMinute.EditorBuild
             Box(pages,"Binding","Tin",P(-1.013f,.108f,0),P(.156f,.203f,2.944f),.053f,.036f);
             var prior = Group(pages,"Yesterday",P(.071f,.182f,.012f),P(0,-2,0));
             Box(prior,"Old page","Work log",Vector3.zero,P(1.991f,.009f,2.854f),.021f,.003f);
-            string[] old = { "Ани     стекло", "Гагик    рем.", "Севак   ось", "Арам   завод", "Роза    рем." };
+            string[] old = { "Ani     crystal", "Gagik    repair", "Sevak   axle", "Aram   winding", "Rosa    repair" };
             for(int i=0;i<5;i++)
                 Letter(prior,"Yesterday's orders",old[i],pen,.158f,P(-.192f,.007f,.72f-.31f*i),"223B70",1.37f,1-i);
             Engrave(prior,"Collected orders","Ballpoint",P(-.12f,.009f,0),p=>{
@@ -122,7 +122,7 @@ namespace LastMinute.EditorBuild
                 row.rest = Group(slot,"Movement",P(0,.075f,.064f));
                 row.boxTag = Group(slot,"Counterfoil",P(-.015f,.117f,-.326f),P(-23,0,0));
                 Box(row.boxTag,"Torn slip","Receipt paper",Vector3.zero,P(.728f,.012f,.198f));
-                Letter(row.boxTag,"Number","№ "+(48+i).ToString("000"),sans,.144f,P(-.041f,.012f,0),"24365C",.522f);
+                row.boxNumber = Letter(row.boxTag,"Number","",sans,.144f,P(-.041f,.012f,0),"24365C",.522f);
                 row.boxCheck = Group(row.boxTag,"Checked",P(.25f,.011f,0));
                 Engrave(row.boxCheck,"Done tick","Ballpoint",Vector3.zero,g=>
                     g.Stroke(.019f,P(-.065f,0,.017f),P(-.018f,0,-.044f),P(.065f,0,.064f)));

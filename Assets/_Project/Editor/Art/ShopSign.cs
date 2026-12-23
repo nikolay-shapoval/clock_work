@@ -48,7 +48,7 @@ namespace LastMinute.EditorBuild
                 Paint(552,0,552,15,577,15,591,18,601,23,606,30,608,42,606,53,600,61,590,66,
                     579,67,568,65,559,59,554,50,552,39,554,28,560,16,569,8,580,3,594,2,609,6);
             });
-            var caption = Letter(face,"Service","РЕМОНТ ЧАСОВ",sans,.286f,P(.467f,.001f,-.265f),"263D43",2.26f);
+            var caption = Letter(face,"Service","WATCH REPAIR",sans,.286f,P(.467f,.001f,-.265f),"263D43",2.26f);
             caption.characterSpacing=4;
             foreach (int i in new[]{-1,1})
             foreach (int j in new[]{-1,1})

@@ -2329,6 +2329,7 @@ GameObject:
   - component: {fileID: 922627521135161583}
   - component: {fileID: 2035197625441207096}
   - component: {fileID: 8839800290738984437}
+  - component: {fileID: 8839800290738991609}
   m_Layer: 0
   m_Name: Drawer name
   m_TagString: Untagged
@@ -2424,7 +2425,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041D\u0430 \u0437\u0430\u043F\u0447\u0430\u0441\u0442\u0438"
+  m_text: For parts
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
   m_sharedMaterial: {fileID: -6206003744419814407, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
@@ -2499,6 +2500,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 2035197625441207096}
   m_maskType: 0
+--- !u!114 &8839800290738991609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 874027157626904445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1c3a6fa986e12c2663d4dde94df69a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
+  label: {fileID: 8839800290738984437}
+  english: For parts
+  originalSize: 1.81
+  limit: 1.24
 --- !u!1 &874497276117011118
 GameObject:
   m_ObjectHideFlags: 0
@@ -17377,6 +17394,7 @@ GameObject:
   - component: {fileID: 1397113078089922607}
   - component: {fileID: 1831125008376679118}
   - component: {fileID: 4655444148838164149}
+  - component: {fileID: 4655444148838171321}
   m_Layer: 0
   m_Name: Job
   m_TagString: Untagged
@@ -17472,7 +17490,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u2116 047"
+  m_text: No. 047
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
   m_sharedMaterial: {fileID: -6206003744419814407, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
@@ -17547,6 +17565,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 1831125008376679118}
   m_maskType: 0
+--- !u!114 &4655444148838171321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4745740244083427389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1c3a6fa986e12c2663d4dde94df69a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
+  label: {fileID: 4655444148838164149}
+  english: No. 047
+  originalSize: 2.34
+  limit: 1.091
 --- !u!1 &4746153660929373881
 GameObject:
   m_ObjectHideFlags: 0
@@ -18537,6 +18571,7 @@ GameObject:
   - component: {fileID: 8764901151659850984}
   - component: {fileID: 3438184541818730258}
   - component: {fileID: 4567382014720662790}
+  - component: {fileID: 4567382014720669962}
   m_Layer: 0
   m_Name: Customer
   m_TagString: Untagged
@@ -18632,7 +18667,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0421\u0442\u0435\u043A\u043B\u043E"
+  m_text: Crystal
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
   m_sharedMaterial: {fileID: -6206003744419814407, guid: 14580aec9e03bfc42a97fa8e7b0bc673, type: 2}
@@ -18707,6 +18742,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 3438184541818730258}
   m_maskType: 0
+--- !u!114 &4567382014720669962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4963961872869773626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1c3a6fa986e12c2663d4dde94df69a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
+  label: {fileID: 4567382014720662790}
+  english: Crystal
+  originalSize: 1.8199999
+  limit: 0.82
 --- !u!1 &4985485316697368572
 GameObject:
   m_ObjectHideFlags: 0
@@ -25915,6 +25966,7 @@ GameObject:
   - component: {fileID: 7802237178597141557}
   - component: {fileID: 7760271103341179284}
   - component: {fileID: 4582867292586774279}
+  - component: {fileID: 4582867292586781451}
   m_Layer: 0
   m_Name: Open
   m_TagString: Untagged
@@ -25939,7 +25991,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 1.612, y: -0.637}
-  m_SizeDelta: {x: 2.2, y: 0.31155}
+  m_SizeDelta: {x: 1.32, y: 0.31155}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &7760271103341179284
 MeshRenderer:
@@ -26010,7 +26062,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041E\u0422\u041A\u0420\u042B\u0422\u041E"
+  m_text: OPEN
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
   m_sharedMaterial: {fileID: -354712419087681307, guid: 20b65dc701501124e9ed66d9bb050ea9, type: 2}
@@ -26085,6 +26137,22 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 7760271103341179284}
   m_maskType: 0
+--- !u!114 &4582867292586781451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7108470898306626299}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e1c3a6fa986e12c2663d4dde94df69a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::LastMinute.TranslatedText
+  label: {fileID: 4582867292586774279}
+  english: OPEN
+  originalSize: 2.01
+  limit: 1.32
 --- !u!1 &7114835947851165023
 GameObject:
   m_ObjectHideFlags: 0

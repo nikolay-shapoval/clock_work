@@ -13,7 +13,8 @@ namespace LastMinute.EditorBuild
                 shift.winter.reflection && shift.winter.swirls,"Winter window setup");
             var book = shift.ledger;
             Check(book.rows.Length == 5 && book.rows.All(x => x.box && x.paper && x.check && x.strike &&
-                x.rest && x.cost && x.description && x.paid && x.owner && x.repair) &&
+                x.rest && x.cost && x.description && x.paid && x.owner && x.repair && x.boxNumber &&
+                x.boxNumber.transform.IsChildOf(x.boxTag)) &&
                 book.receipt && book.ticket && book.pen && book.landing && book.total,"Incomplete ledger");
             Check(shift.cabinet.slots.Length == 6 && shift.cabinet.slots.All(x => x.face && x.bed && x.knob && x.socket),
                 "Missing cabinet fixture");
