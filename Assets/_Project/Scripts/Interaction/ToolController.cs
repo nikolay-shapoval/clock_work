@@ -86,7 +86,7 @@ namespace LastMinute
         public void Step(Vector2 screen, Transform locked, SnapPoint preview, float dt,
             bool surfaceContact = false, float lean = 0)
         {
-            float grip = Payload != Part.None || Tool == Part.Tweezers && locked ? 1f : 0f;
+            float grip = Tool == Part.Tweezers && (Payload != Part.None || locked) ? 1f : 0f;
             pressure = Mathf.MoveTowards(pressure, grip, dt * 9);
             if (tongA && tongB)
             {

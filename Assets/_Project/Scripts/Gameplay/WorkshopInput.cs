@@ -25,17 +25,17 @@ namespace LastMinute
 
             if (hand.Tool == Part.Loupe) return WorkshopText.CanMagnify(id) ||
                 (id == Part.Bridge && !game.Assembly.BridgeInstalled);
+            if (id == Part.Bridge)
+                return (hand.Tool is Part.None or Part.Tweezers) &&
+                    (Stage is RepairStage.LiftBridge or RepairStage.RefitBridge);
             if (hand.Tool == Part.Driver) return Stage == RepairStage.Regulate ? id == Part.Adjuster : WorkshopText.Screw(id);
             if (hand.Tool == Part.Tweezers)
                 return id == Part.DamagedGear && Stage == RepairStage.Extract ||
-                    id == Part.SpareGear && Stage == RepairStage.Replace ||
-                    id == Part.Bridge && (Stage == RepairStage.LiftBridge || Stage == RepairStage.RefitBridge);
+                    id == Part.SpareGear && Stage == RepairStage.Replace;
             if (hand.Tool == Part.Key) return id == Part.Arbor;
             if (id == Part.Arbor || id == Part.Adjuster) return id == Part.Arbor ?
                 Stage == RepairStage.Wind : Stage == RepairStage.Regulate;
             if (Stage == RepairStage.Diagnose) return WorkshopText.Wheel(id);
-            if (id == Part.Bridge) return Stage == RepairStage.LiftBridge ||
-                Stage == RepairStage.RefitBridge || !game.Assembly.BridgeInstalled;
             if (WorkshopText.Screw(id)) return Stage == RepairStage.Unfasten || Stage == RepairStage.Fasten;
             if (id == Part.SpareGear || id == Part.DamagedGear)
                 return Stage == RepairStage.Extract || Stage == RepairStage.Replace;
@@ -95,11 +95,7 @@ namespace LastMinute
                     (Stage < RepairStage.Diagnose || Stage >= RepairStage.Close)) Remind();
                 else Equip(focus, input);
             }
-            else if (focus == Part.Bridge && (Stage == RepairStage.LiftBridge || Stage == RepairStage.RefitBridge))
-            {
-                // Lifting the bridge requires the player to pick up the tweezers.
-                pointer = PointerIcon.Inspect;
-            }
+            else if (focus == Part.Bridge) TakeBridge(input);
             else if (focus == Part.SpareGear && Stage == RepairStage.Replace) TakeWheel(input);
             else if (focus == Part.DamagedGear && Stage == RepairStage.Extract)
                 Deny("Use the tweezers. The teeth are fragile.");
@@ -164,8 +160,7 @@ namespace LastMinute
                 if (engage) Crystal.Remove();
                 return;
             }
-            if (hand.Tool == Part.Tweezers && focus == Part.Bridge &&
-                (Stage == RepairStage.LiftBridge || Stage == RepairStage.RefitBridge))
+            if (hand.Tool == Part.Tweezers && focus == Part.Bridge)
             {
                 pointer = PointerIcon.Grab;
                 if (engage) TakeBridge(input);

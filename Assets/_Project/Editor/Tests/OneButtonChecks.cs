@@ -37,7 +37,7 @@ namespace LastMinute.EditorBuild
                     $"Failed to grip the outside of bridge eye {end} in {Game.Stage}");
             }
 
-            public void HoldRepair()
+            public void HoldRepair(bool bridgeWithTweezers = false)
             {
                 Click(Part.Watch);
                 Rest(1.35f);
@@ -76,8 +76,18 @@ namespace LastMinute.EditorBuild
                     Rest(.42f);
                 }
                 Expect(RepairStage.LiftBridge);
-                Click(Part.Bridge);
-                Check(!Hand.Busy,"Bridge automatically picked up the tweezers");
+                if (!bridgeWithTweezers)
+                {
+                    Check(!Hand.Busy && Scene[Part.Tweezers].feedback.Prompt == 0,"Removing the bridge suggested a required tool");
+                    PickBridgeByEye(0);
+                    Check(Hand.Tool == Part.None,"Lifting the bridge equipped tweezers");
+                    Click(At(Part.Tray));
+                    Rest(.42f);
+                    Expect(RepairStage.Extract);
+                    Check(!Hand.Busy && Scene[Part.Tweezers].feedback.Prompt > .35f,"Wheel extraction needs tweezers");
+                    Click(Part.DamagedGear);
+                    Check(!Hand.Busy && Game.Assembly.Gear != GearState.Empty,"Bare hand extracted the damaged wheel");
+                }
                 // The tweezers rest beside the back rim of the mat. In the
                 // seated view their visible upper jaw projects onto the rim,
                 // where a click formerly triggered the camera's Back action.
@@ -93,9 +103,12 @@ namespace LastMinute.EditorBuild
                 Check(Hand.Tool == Part.Tweezers && Rig.Mode == ViewMode.Watch,
                     "Clicking the tweezers activated the camera's Back action");
                 Rest(.95f);
-                PickBridgeByEye(0);
-                Click(At(Part.Tray));
-                Rest(2.5f);
+                if (bridgeWithTweezers)
+                {
+                    PickBridgeByEye(0);
+                    Click(At(Part.Tray));
+                }
+                Rest(bridgeWithTweezers ? 2.5f : 1.55f);
                 Check(Hand.Tool == Part.Tweezers && Hand.Payload == Part.None &&
                     Scene[Part.DamagedGear].feedback.Prompt == 0,"Tweezers returned, grabbed the wheel or guided too early");
                 Rest(1.3f);
@@ -124,17 +137,31 @@ namespace LastMinute.EditorBuild
                 Hold(Seat(Part.Spindle),.96f);
                 Expect(RepairStage.RefitBridge);
                 Rest();
-                Click(Part.Driver);
-                Rest(.35f);
-                Check(Scene[Part.Tweezers].feedback.Prompt > .85f && Scene[Part.Bridge].feedback.Prompt == 0,
-                    "Wrong tool should emphasize the tweezers first");
-                Click(Part.Tweezers);
+                if (bridgeWithTweezers)
+                {
+                    Click(Part.Driver);
+                    Rest(.35f);
+                    Check(Scene[Part.Tweezers].feedback.Prompt > .85f && Scene[Part.Bridge].feedback.Prompt == 0,
+                        "Wrong tool should emphasize the tweezers first");
+                    Click(Part.Tweezers);
+                }
+                else
+                {
+                    Click(Part.Bridge);
+                    Check(Hand.Payload == Part.Bridge && Hand.Tool == Part.None,"Could not pick up bridge directly from tray");
+                    Click(At(Part.MatEdge));
+                    Rest();
+                    Check(!Hand.Busy && !Game.Assembly.BridgeInstalled,"Cancelled bridge did not return to tray");
+                }
                 Rest(3.9f);
-                Check(Scene[Part.Bridge].feedback.Prompt > .3f,"Stalled reassembly did not reveal the bridge");
+                Check(Scene[Part.Bridge].feedback.Prompt > .3f && Scene[Part.Tweezers].feedback.Prompt == 0,
+                    "Stalled reassembly should highlight only the bridge");
                 Shot("IdleBridge");
                 PickBridgeByEye(1);
+                Check(Hand.Tool == (bridgeWithTweezers ? Part.Tweezers : Part.None),"Picking up the bridge switched tools");
                 Hold(Seat(Part.Bridge),1.03f);
                 Expect(RepairStage.Fasten);
+                Debug.Log("[TLM] Bridge removed and refitted " + (bridgeWithTweezers ? "with tweezers." : "by hand."));
                 Rest();
                 Sequence.Sound -= OnContact;
                 Check(seats == 2 && Game.Statistics.Mistakes == mistakes,"False reject or missing seat during alignment");
@@ -378,7 +405,7 @@ namespace LastMinute.EditorBuild
                 Write();
                 Check(Shift.winter.Elapsed > storm,"Snow did not resume after the catch");
                 Start();
-                HoldRepair();
+                HoldRepair(bridgeWithTweezers:true);
                 Check(Shift.Day.Orders[0].Ready,"Closed watch was not accepted as ready");
                 Window(Client.Nina);
                 WaitFor(VisitStage.Offer,6);

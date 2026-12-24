@@ -245,7 +245,9 @@ namespace LastMinute
                     {
                         RepairStage.Unlatch when repair.Crystal.NeedsTweezers => Part.Tweezers,
                         RepairStage.Diagnose or RepairStage.Unfasten or RepairStage.Fasten or RepairStage.Regulate => Part.Driver,
-                        RepairStage.LiftBridge or RepairStage.Extract or RepairStage.RefitBridge => Part.Tweezers,
+                        RepairStage.Extract => Part.Tweezers,
+                        // With an empty hand the bridge itself is the next target.
+                        RepairStage.LiftBridge or RepairStage.RefitBridge when hand.Tool != Part.None => Part.Tweezers,
                         RepairStage.Replace when Active.HasSpare && hand.Tool is Part.Key or Part.Driver => Part.Tweezers,
                         RepairStage.Wind => Part.Key,
                         _ => Part.None
