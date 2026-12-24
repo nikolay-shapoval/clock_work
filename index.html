@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>CLOCK WORK</title>
-  <meta name="clockwork-revision" content="a8d2667">
+  <meta name="clockwork-revision" content="b1547b6">
   <meta name="theme-color" content="#100e0b">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='17' r='13' fill='%23142a24' stroke='%23deb578' stroke-width='2'/%3E%3Cpath d='M16 6v11l-7-5M13 1h6' stroke='%23ffdfa0' stroke-width='2' fill='none'/%3E%3C/svg%3E">
   <style>
@@ -55,7 +55,7 @@
     <div id="track"><div id="progress"></div></div>
     <p id="status">Opening the workshop…</p>
   </div>
-  <script src="journal.js?v=a8d2667"></script>
+  <script src="journal.js?v=b1547b6"></script>
   <script>
     const canvas = document.getElementById("unity-canvas");
     const lobby = document.getElementById("lobby");
@@ -83,9 +83,9 @@
     function openWorkshop() {
       createUnityInstance(canvas, {
         arguments: [],
-        dataUrl: "Build/WebGL.data.unityweb?v=a8d2667",
-        frameworkUrl: "Build/WebGL.framework.js.unityweb?v=a8d2667",
-        codeUrl: "Build/WebGL.wasm.unityweb?v=a8d2667",
+        dataUrl: "Build/WebGL.data.unityweb?v=b1547b6",
+        frameworkUrl: "Build/WebGL.framework.js.unityweb?v=b1547b6",
+        codeUrl: "Build/WebGL.wasm.unityweb?v=b1547b6",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Mandragora",
         productName: "CLOCK WORK",
@@ -108,7 +108,7 @@
     } else {
       if (window.ClockWorkJournal) window.ClockWorkJournal.showNotice(lobby,russian);
       const script = document.createElement("script");
-      script.src = "Build/WebGL.loader.js?v=a8d2667";
+      script.src = "Build/WebGL.loader.js?v=b1547b6";
       script.onerror = () => failed(russian ? "Не удалось загрузить мастерскую. Обновите страницу." :
         "Could not load the workshop. Check your connection and reload.");
       script.onload = openWorkshop;
